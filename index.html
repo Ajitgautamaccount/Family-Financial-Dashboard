@@ -1709,6 +1709,155 @@
             .ai-chat-fab svg { width: 22px; height: 22px; }
         }
 
+        /* ════════ COMPACT REDESIGN (Dec 2026) ════════ */
+        .page-header { padding: 12px 20px 10px; }
+        .header-title { font-size: 20px !important; margin: 0 !important; }
+        .header-subtitle { font-size: 11.5px !important; margin-top: 2px !important; }
+        .gp-logo-svg { width: 34px; height: 34px; }
+        .page-nav-btn { padding: 9px 16px; font-size: 12px; }
+        .container { padding: 10px 1.6% 32px; max-width: 1600px; }
+        .profile-bar {
+            position: sticky; top: 39px; z-index: 150;
+            display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+            background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-sm);
+            padding: 7px 10px; margin: 0 0 10px; box-shadow: var(--shadow-sm);
+        }
+        .profile-bar .user-radio-group { gap: 6px; flex: 1; }
+        .profile-bar .user-pill { padding: 5px 12px; font-size: 12.5px; }
+        .user-pill.fam-pill { font-weight: 700; border-color: var(--gold); }
+        .user-pill.active-fam, .user-radio-group .user-pill.active-fam {
+            background: linear-gradient(135deg,#0f2027,#2c5364); color: #fff; border-color: #2c5364;
+        }
+        .pb-actions { display: flex; gap: 6px; margin-left: auto; }
+        .btn-sm .icon, .pb-actions .icon { width: 13px; height: 13px; }
+        .manage-panel { padding: 12px 16px; margin-bottom: 10px; }
+        .manage-grid { display: grid; grid-template-columns: 3fr 2fr; gap: 16px; }
+        .manage-panel .panel-row { gap: 6px; flex-wrap: wrap; }
+        .manage-panel input[type=number] { width: 105px; padding: 6px 9px; font-size: 12.5px; }
+        .manage-panel input[type=text] { width: 140px; padding: 6px 9px; font-size: 12.5px; }
+        .manage-panel select { padding: 6px 9px; font-size: 12.5px; }
+        .select-year { border: 1.5px solid var(--border); border-radius: var(--radius-sm); background: var(--bg); color: var(--text); width: 80px; outline: none; font-family: 'DM Sans',sans-serif; }
+        .mini-label { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--text-muted); margin-bottom: 6px; }
+        .mini-user { color: var(--navy); text-transform: none; letter-spacing: 0; }
+        .compact-hero.hero-kpis { grid-template-columns: 2fr 1.3fr 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+        .compact-hero .hero-stat { min-height: 0; padding: 9px 12px; background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-sm); }
+        .compact-hero .hero-stat .label { font-size: 10px; margin-bottom: 3px; }
+        .compact-hero .hero-stat .stat-sub { margin-top: 3px !important; font-size: 11px; }
+        #userView .stat-grid, #familyView .stat-grid { grid-template-columns: repeat(auto-fit, minmax(128px, 1fr)); gap: 8px; margin: 0 0 8px; }
+        #userView .stat-card, #familyView .stat-card { padding: 8px 11px; }
+        #userView .stat-label, #familyView .stat-label { font-size: 10px; margin-bottom: 2px; }
+        #userView .stat-value, #familyView .stat-value { font-size: 17px; }
+        #userView .stat-sub, #familyView .stat-sub { font-size: 10.5px; margin-top: 2px; }
+        .payout-strip { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin: 0 0 8px; }
+        .po-label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .07em; color: var(--text-muted); margin-right: 2px; }
+        .po-chip { display: inline-flex; align-items: center; gap: 7px; background: var(--bg-card); border: 1px solid var(--border); border-left: 3px solid #0891b2;
+                   border-radius: 6px; padding: 3px 10px; font-size: 12px; color: var(--text); white-space: nowrap; }
+        .po-chip.next { border-left-color: var(--emerald); }
+        .po-chip .po-date { font-weight: 700; }
+        .po-chip .po-name { color: var(--text-muted); max-width: 190px; overflow: hidden; text-overflow: ellipsis; }
+        .po-chip .po-amt { font-weight: 700; color: var(--emerald); }
+        .po-chip .po-days { font-size: 10.5px; color: var(--text-muted); }
+        #kpiStrip.kpi-row { grid-template-columns: 1.9fr repeat(7, minmax(0, 1fr)); }
+        #kpiStrip .stat-card { min-width: 0; }
+        #kpiStrip .stat-sub { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        #kpiStrip .kpi-main .stat-value { font-size: 20px; }
+        #kpiStrip .kpi-break { display: flex; gap: 10px; flex-wrap: wrap; font-size: 10.5px; color: var(--text-muted); margin-top: 3px; }
+        #kpiStrip .kpi-break b { font-weight: 700; }
+        .uv-block { margin-bottom: 8px; }
+        .uv-pair { display: grid; grid-template-columns: minmax(0,1.25fr) minmax(0,1fr); gap: 8px; margin: 0 0 8px; align-items: stretch; }
+        .uv-pair > .mini-card, .uv-pair > .chart-card { margin: 0; }
+        .uv-cum { display: flex; flex-direction: column; }
+        .uv-cum .cw-fill { position: relative; flex: 1 1 auto; min-height: 220px; height: auto; }
+        .cg3.cg2 { grid-template-columns: repeat(2, 1fr); }
+        #userFyTable td, #userFyTable th { text-align: right; }
+        #userFyTable td:first-child, #userFyTable th:first-child { text-align: left; }
+        #familyKpi.stat-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+        .fam-details { margin: 0 0 8px; padding: 0; }
+        .fam-details > summary { cursor: pointer; padding: 9px 12px; font-family: 'Playfair Display', serif; font-size: 15px; color: var(--navy); list-style: none; }
+        .fam-details > summary::-webkit-details-marker { display: none; }
+        .fam-details > summary::before { content: '▸'; display: inline-block; margin-right: 8px; transition: transform .15s; }
+        .fam-details[open] > summary::before { transform: rotate(90deg); }
+        .fam-details > summary span { font-family: 'DM Sans', sans-serif; font-size: 11px; color: var(--text-muted); margin-left: 8px; }
+        .fam-details .table-wrap { margin: 0 10px 10px; }
+        body.dark-mode .fam-details > summary { color: var(--text); }
+        .payout-strip:empty { display: none; }
+        .cg3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 0 0 8px; }
+        .chart-grid { gap: 8px; margin: 0 0 8px; }
+        .chart-card { padding: 10px 12px; }
+        .chart-card-title { font-size: 12px !important; margin-bottom: 4px !important; }
+        .chart-canvas-wrap.cw-sm { height: 230px; }
+        .chart-canvas-wrap.cw-md { height: 290px; }
+        .uv-grid { display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr); gap: 8px; align-items: start; }
+        .mini-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 8px 10px; box-shadow: var(--shadow-sm); min-width: 0; }
+        .mini-head { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; color: var(--navy); }
+        .mini-head h2 { font-family: 'Playfair Display', serif; font-size: 15px; margin: 0; flex: 1; }
+        .mini-head .sh-toggle { width: 26px; height: 26px; }
+        .table-wrap.scroll-y { max-height: 430px; overflow: auto; }
+        .table-wrap.scroll-y thead th { position: sticky; top: 0; z-index: 2; background: var(--navy); }
+        .compact-table thead th { padding: 7px 8px !important; font-size: 10.5px !important; }
+        .compact-table tbody td, .compact-table tfoot td { padding: 5px 8px !important; font-size: 12px !important; }
+        .compact-table td .btn, .compact-table td button { padding: 2px 7px; font-size: 11px; }
+        #dataTable td:first-child, #dataTable th:first-child { white-space: nowrap; font-weight: 600; }
+        #dataTable input[type=number] { width: 84px !important; min-width: 0 !important; padding: 3px 5px !important; font-size: 12px !important; }
+        #dataTable td, #dataTable th { white-space: nowrap; }
+        .fy-note { font-size: 10.5px; color: var(--text-muted); margin-top: 6px; }
+        .section-heading { margin: 14px 0 8px; }
+        .section-heading h2 { font-size: 16px; }
+        .section-heading .sh-icon { width: 28px; height: 28px; }
+        .cards-grid { grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 8px; }
+        .year-card { padding: 10px 13px; }
+        .family-section { margin-bottom: 8px; }
+        .family-header { padding: 9px 14px !important; }
+        .family-header h3 { font-size: 15px !important; }
+        .family-header p { font-size: 11px !important; }
+        .family-icon { width: 30px !important; height: 30px !important; }
+        .family-body { padding: 10px 12px; }
+        .family-members-row { display: none; }
+        .family-stats { grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 6px; margin-bottom: 8px !important; }
+        .fam-stat { padding: 7px 10px; }
+        .fam-stat .fs-label { font-size: 9.5px; margin-bottom: 2px; }
+        .fam-stat .fs-val { font-size: 15px !important; }
+        .family-year-table th, .family-year-table td { padding: 5px 8px; font-size: 12px; }
+        .fam-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+        .fam-members { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px; margin: 0 0 8px; }
+        .fm-card { background: var(--bg-card); border: 1px solid var(--border); border-left: 4px solid var(--fam1); border-radius: var(--radius-sm);
+                   padding: 9px 12px; cursor: pointer; text-align: left; font-family: inherit; color: var(--text); transition: transform .15s, box-shadow .15s; }
+        .fm-card.f2 { border-left-color: var(--fam2); }
+        .fm-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+        .fm-top { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+        .fm-av { width: 28px; height: 28px; border-radius: 50%; background: var(--navy); color: var(--gold); font-weight: 700; font-size: 11px; display: flex; align-items: center; justify-content: center; }
+        .fm-name { font-weight: 700; font-size: 13.5px; flex: 1; }
+        .fm-tag { font-size: 10px; color: var(--text-muted); }
+        .fm-rows { display: grid; grid-template-columns: 1fr 1fr; gap: 3px 10px; font-size: 11.5px; }
+        .fm-rows span { color: var(--text-muted); }
+        .fm-rows b { text-align: right; }
+        .fm-bar { height: 4px; background: var(--border); border-radius: 2px; margin-top: 7px; overflow: hidden; }
+        .fm-bar i { display: block; height: 100%; background: var(--gold); }
+        .footer { padding: 12px 0 0; font-size: 11px; }
+        .ps-card.ps-fam-card .ps-avatar { background: linear-gradient(135deg,#0f2027,#2c5364); color: var(--gold); }
+        @media (max-width: 1100px) {
+            .cg3 { grid-template-columns: 1fr 1fr; }
+            .uv-grid, .uv-pair, .fam-pair, .manage-grid { grid-template-columns: 1fr; }
+            .compact-hero.hero-kpis { grid-template-columns: 1fr 1fr; }
+            #kpiStrip.kpi-row { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+            #familyKpi.stat-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+        }
+        @media (max-width: 700px) {
+            .cg3, .chart-grid { grid-template-columns: 1fr; }
+            .profile-bar { position: static; }
+            .pb-actions { margin-left: 0; width: 100%; }
+            .compact-hero.hero-kpis { grid-template-columns: 1fr; }
+            #kpiStrip.kpi-row, #familyKpi.stat-grid { grid-template-columns: 1fr 1fr; }
+            .manage-panel input[type=number] { width: calc(50% - 4px); }
+        }
+        @media print {
+            .profile-bar, .manage-panel { display: none !important; }
+            .table-wrap.scroll-y { max-height: none; overflow: visible; }
+        }
+        body.dark-mode .profile-bar, body.dark-mode .mini-card, body.dark-mode .fm-card,
+        body.dark-mode .compact-hero .hero-stat { background: var(--bg-card); border-color: var(--border); }
+        body.dark-mode .mini-head, body.dark-mode .mini-user { color: var(--text); }
+
     </style>
 </head>
 <body>
@@ -1849,249 +1998,139 @@
 <div id="mainContent" style="display:none">
     <div class="container" id="dashboardPage">
 
-    <div class="hero-panel fade-up">
-        <div class="hero-copy">
-            <div class="hero-badge">Gautam Dharohar</div>
-            <h1 class="hero-title">Family investment dashboard — monthly returns, asset allocation and portfolio insights at a glance.</h1>
-            <div class="hero-actions">
-                <button onclick="document.getElementById('newEquity').focus()" class="btn btn-primary"><svg class="icon" aria-hidden="true"><use href="#icon-plus"/></svg> Add new month</button>
-                <button onclick="downloadExcel()" class="btn btn-gold"><svg class="icon" aria-hidden="true"><use href="#icon-download"/></svg> Export Excel</button>
-                <button onclick="window.print()" class="btn btn-secondary"><svg class="icon" aria-hidden="true"><use href="#icon-print"/></svg> Print / Save PDF</button>
-            </div>
-        </div>
-        <div>
-            <div class="hero-kpis" id="heroLiveStats"></div>
+    <!-- ── PROFILE BAR (sticky) ── -->
+    <div class="profile-bar" id="profileBar">
+        <div id="userSelectionRadios" class="user-radio-group"></div>
+        <div class="pb-actions">
+            <button onclick="toggleManagePanel()" class="btn btn-sm btn-secondary" id="manageBtn"><svg class="icon" aria-hidden="true"><use href="#icon-plus"/></svg> Manage data</button>
+            <button onclick="downloadExcel()" class="btn btn-sm btn-gold"><svg class="icon" aria-hidden="true"><use href="#icon-download"/></svg> Excel</button>
+            <button onclick="window.print()" class="btn btn-sm btn-secondary"><svg class="icon" aria-hidden="true"><use href="#icon-print"/></svg> PDF</button>
         </div>
     </div>
 
-    <!-- ── USER MANAGEMENT ── -->
-    <div class="panel fade-up">
-        <div class="panel-title"><svg class="icon" aria-hidden="true"><use href="#icon-users"/></svg> User Management</div>
-        <div class="panel-row">
+    <!-- ── MANAGE DATA (collapsed) ── -->
+    <div class="panel manage-panel" id="managePanel" style="display:none">
+        <div class="manage-grid">
             <div>
-                <div style="font-size:11px;color:var(--text-muted);margin-bottom:6px;font-weight:500">SELECT USER</div>
-                <div id="userSelectionRadios" class="user-radio-group"></div>
+                <div class="mini-label">Add monthly data <span id="manageForUser" class="mini-user"></span></div>
+                <div class="panel-row">
+                    <label class="sr-only" for="newMonthSelect">Month</label>
+                    <select id="newMonthSelect" class="select-month">
+                        <option value="Jan">Jan</option><option value="Feb">Feb</option><option value="Mar">Mar</option>
+                        <option value="Apr">Apr</option><option value="May">May</option><option value="Jun">Jun</option>
+                        <option value="Jul">Jul</option><option value="Aug">Aug</option><option value="Sep">Sep</option>
+                        <option value="Oct">Oct</option><option value="Nov">Nov</option><option value="Dec">Dec</option>
+                    </select>
+                    <label class="sr-only" for="newYearSelect">Year</label>
+                    <select id="newYearSelect" class="select-year"></select>
+                    <label class="sr-only" for="newEquity">Equity Return</label>
+                    <input type="number" id="newEquity" placeholder="Equity">
+                    <label class="sr-only" for="newFO">F&amp;O Return</label>
+                    <input type="number" id="newFO" placeholder="F&amp;O">
+                    <label class="sr-only" for="newCommodity">Commodity Return</label>
+                    <input type="number" id="newCommodity" placeholder="Commodity">
+                    <label class="sr-only" for="newBond">Bond Interest</label>
+                    <input type="number" id="newBond" placeholder="Bond interest">
+                    <label class="sr-only" for="newDeposit">Deposit</label>
+                    <input type="number" id="newDeposit" placeholder="Deposit">
+                    <button onclick="addNewMonth()" class="btn btn-sm btn-success">Add Month</button>
+                </div>
             </div>
-            <div style="display:flex;gap:8px;align-items:center;margin-left:auto;flex-wrap:wrap">
-                <label class="sr-only" for="newUsername">New username</label>
-                <input type="text" id="newUsername" placeholder="New username" class="input-username">
-                <button onclick="addUser()" class="btn btn-primary"><svg class="icon" aria-hidden="true"><use href="#icon-plus"/></svg> Add User</button>
-                <button onclick="deleteUser()" class="btn btn-danger">✕ Delete User</button>
-            </div>
-        </div>
-    </div>
-
-    <!-- ── ADD MONTH ── -->
-    <div class="panel fade-up-2">
-        <div class="panel-title"><svg class="icon" aria-hidden="true"><use href="#icon-plus"/></svg> Add Monthly Data</div>
-        <div class="panel-row">
-            <label class="sr-only" for="newMonthSelect">Month</label>
-            <select id="newMonthSelect" class="select-month">
-                <option value="Jan">Jan</option><option value="Feb">Feb</option><option value="Mar">Mar</option>
-                <option value="Apr">Apr</option><option value="May">May</option><option value="Jun">Jun</option>
-                <option value="Jul">Jul</option><option value="Aug">Aug</option><option value="Sep">Sep</option>
-                <option value="Oct">Oct</option><option value="Nov">Nov</option><option value="Dec">Dec</option>
-            </select>
-            <label class="sr-only" for="newYearSelect">Year</label>
-            <select id="newYearSelect" style="padding:9px 13px;border:1.5px solid var(--border);border-radius:var(--radius-sm);font-family:'DM Sans',sans-serif;font-size:13px;background:var(--bg);color:var(--text);width:90px;outline:none;">
-            </select>
-            <label class="sr-only" for="newEquity">Equity Return</label>
-            <input type="number" id="newEquity" placeholder="Equity Return">
-            <label class="sr-only" for="newFO">F&amp;O Return</label>
-            <input type="number" id="newFO" placeholder="F&amp;O Return">
-            <label class="sr-only" for="newBond">Bond Interest</label>
-            <input type="number" id="newBond" placeholder="Bond Interest">
-            <label class="sr-only" for="newDeposit">Deposit</label>
-            <input type="number" id="newDeposit" placeholder="Deposit">
-            <label class="sr-only" for="newCommodity">Commodity Return</label>
-            <input type="number" id="newCommodity" placeholder="Commodity Return">
-            <button onclick="addNewMonth()" class="btn btn-success">Add Month</button>
-        </div>
-    </div>
-
-    <!-- ── KPI STRIP ── -->
-    <div id="kpiStrip" class="stat-grid fade-up-3"></div>
-
-    <!-- ── UPCOMING BOND PAYOUTS ── -->
-    <div id="upcomingPayoutsStrip" style="display:flex;gap:12px;flex-wrap:wrap;margin:14px 0 4px"></div>
-
-    <!-- ── DATA TABLE ── -->
-    <div class="section-heading">
-        <div class="sh-icon"><svg class="icon icon-lg" aria-hidden="true"><use href="#icon-table"/></svg></div>
-        <h2 id="tableTitle">Monthly Data</h2>
-        <div class="sh-line"></div>
-        <button class="sh-toggle collapsed" id="tableToggleBtn" onclick="toggleTableSection()" title="Expand / Collapse" aria-expanded="false">
-            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
-        </button>
-    </div>
-    <div class="table-collapsible collapsed" id="tableCollapsible">
-        <div class="table-wrap">
-            <div class="table-scroll">
-                <table id="dataTable">
-                    <thead>
-                        <tr>
-                            <th>Month</th>
-                            <th>Equity Return</th>
-                            <th>F&amp;O Return</th>
-                            <th>Commodity</th>
-                            <th>Bond Interest</th>
-                            <th>Deposit</th>
-                            <th>Capital Used</th>
-                            <th>Equity+F&amp;O</th>
-                            <th>Monthly Return</th>
-                            <th>% Return</th>
-                            <th style="text-align:center">Action</th>
-                        </tr>
-                    </thead>
-                    <tbody></tbody>
-                </table>
-            </div>
-        </div>
-        <div class="action-bar">
-            <button onclick="downloadExcel()" class="btn btn-gold"><svg class="icon" aria-hidden="true"><use href="#icon-download"/></svg> Download Excel</button>
-            <button onclick="window.print()" class="btn btn-secondary"><svg class="icon" aria-hidden="true"><use href="#icon-print"/></svg> Print / Save PDF</button>
-            <div class="file-btn-wrap">
-                <button class="btn btn-secondary"><svg class="icon" aria-hidden="true"><use href="#icon-upload"/></svg> Upload Excel</button>
-                <input type="file" id="excelFile" accept=".xlsx,.xls" onchange="uploadExcel(event)">
+            <div>
+                <div class="mini-label">Users &amp; import</div>
+                <div class="panel-row">
+                    <label class="sr-only" for="newUsername">New username</label>
+                    <input type="text" id="newUsername" placeholder="New username" class="input-username">
+                    <button onclick="addUser()" class="btn btn-sm btn-primary"><svg class="icon" aria-hidden="true"><use href="#icon-plus"/></svg> Add</button>
+                    <button onclick="deleteUser()" class="btn btn-sm btn-danger">✕ Delete selected</button>
+                    <div class="file-btn-wrap">
+                        <button class="btn btn-sm btn-secondary"><svg class="icon" aria-hidden="true"><use href="#icon-upload"/></svg> Upload Excel</button>
+                        <input type="file" id="excelFile" accept=".xlsx,.xls" onchange="uploadExcel(event)">
+                    </div>
+                </div>
             </div>
         </div>
     </div>
 
-    <!-- ── INDIVIDUAL CHARTS ── -->
-    <div class="section-heading">
-        <div class="sh-icon"><svg class="icon icon-lg" aria-hidden="true"><use href="#icon-bar-chart"/></svg></div>
-        <h2 id="chartsTitle">Individual Monthly Performance</h2>
-        <div class="sh-line"></div>
-    </div>
-    <div class="chart-grid full">
-        <div class="chart-card">
-            <div class="chart-card-title">Monthly % Return</div>
-            <div class="chart-canvas-wrap tall"><canvas id="percentageChart"></canvas></div>
+    <!-- ════════════ MEMBER VIEW ════════════ -->
+    <div id="userView">
+        <div id="heroLiveStats" style="display:none"></div>
+        <div id="kpiStrip" class="stat-grid kpi-row"></div>
+        <div id="upcomingPayoutsStrip" class="payout-strip"></div>
+        <div class="uv-pair">
+            <div class="mini-card uv-fy">
+                <div class="mini-head"><svg class="icon" aria-hidden="true"><use href="#icon-calendar"/></svg><h2 id="chartsTitle">Financial Year Summary</h2></div>
+                <div class="table-wrap">
+                    <div class="table-scroll">
+                        <table id="userFyTable" class="compact-table">
+                            <thead><tr><th>FY (Apr–Mar)</th><th>Return</th><th>Eq+F&amp;O</th><th>Avg Capital</th><th>FY %</th></tr></thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="fy-note">FY % = FY return ÷ average capital deployed. Partial years are not annualised.</div>
+            </div>
+            <div class="chart-card uv-cum">
+                <div class="chart-card-title">Cumulative Return</div>
+                <div class="chart-canvas-wrap cw-fill"><canvas id="cumulativeUserChart"></canvas></div>
+            </div>
         </div>
-    </div>
-    <div class="chart-grid full">
-        <div class="chart-card">
-            <div class="chart-card-title">Monthly Return (₹)</div>
-            <div class="chart-canvas-wrap" style="height:420px"><canvas id="amountChart"></canvas></div>
+        <div class="cg3 cg2">
+            <div class="chart-card">
+                <div class="chart-card-title">Monthly % Return</div>
+                <div class="chart-canvas-wrap cw-sm"><canvas id="percentageChart"></canvas></div>
+            </div>
+            <div class="chart-card">
+                <div class="chart-card-title">Monthly Return (₹)</div>
+                <div class="chart-canvas-wrap cw-sm"><canvas id="amountChart"></canvas></div>
+            </div>
         </div>
-    </div>
-    <div class="chart-grid full">
-        <div class="chart-card">
-            <div class="chart-card-title">Cumulative Return</div>
-            <div class="chart-canvas-wrap tall"><canvas id="cumulativeUserChart"></canvas></div>
-        </div>
-    </div>
-    <!-- ── INDIVIDUAL YEARLY SUMMARY ── -->
-    <div class="section-heading">
-        <div class="sh-icon"><svg class="icon icon-lg" aria-hidden="true"><use href="#icon-calendar"/></svg></div>
-        <h2>Individual Financial Year Performance (Apr–Mar)</h2>
-        <div class="sh-line"></div>
-    </div>
-    <div class="table-wrap">
-        <div class="table-scroll">
-            <table class="yearly-table" id="yearlySummary">
-                <thead>
-                    <tr>
-                        <th>User</th>
-                        <th>FY</th>
-                        <th>Total Return</th>
-                        <th>Equity + F&O</th>
-                        <th>Commodity</th>
-                        <th>Bond Interest</th>
-                        <th>Avg Capital</th>
-                        <th>FY Return %</th>
-                        <th>Group</th>
-                    </tr>
-                </thead>
-                <tbody></tbody>
-            </table>
-        </div>
+
+            <div class="mini-card uv-block">
+                <div class="mini-head">
+                    <svg class="icon" aria-hidden="true"><use href="#icon-table"/></svg><h2 id="tableTitle">Monthly Data</h2>
+                    <button class="sh-toggle" id="tableToggleBtn" onclick="toggleTableSection()" title="Expand / Collapse" aria-expanded="true">
+                        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+                    </button>
+                </div>
+                <div class="table-collapsible" id="tableCollapsible">
+                    <div class="table-wrap scroll-y">
+                        <div class="table-scroll">
+                            <table id="dataTable" class="compact-table">
+                                <thead>
+                                    <tr>
+                                        <th>Month</th>
+                                        <th>Equity</th>
+                                        <th>F&amp;O</th>
+                                        <th>Commodity</th>
+                                        <th>Bond Int.</th>
+                                        <th>Deposit</th>
+                                        <th>Capital Used</th>
+                                        <th>Equity+F&amp;O</th>
+                                        <th>Monthly Return</th>
+                                        <th>% Return</th>
+                                        <th style="text-align:center">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
     </div>
 
-    <!-- ── FAMILY SUMMARIES ── -->
-    <div class="section-heading">
-        <div class="sh-icon"><svg class="icon icon-lg" aria-hidden="true"><use href="#icon-users"/></svg></div>
-        <h2>Family Portfolio Summary</h2>
-        <div class="sh-line"></div>
-    </div>
-
-    <!-- Family 1 -->
-    <div class="family-section" id="fam1Section">
-        <div class="family-header fam1-header dark-bg">
-            <div class="family-icon"><svg class="icon icon-lg" aria-hidden="true"><use href="#icon-home"/></svg></div>
-            <div class="family-header-text">
-                <h3>Family 1</h3>
-                <p>Combined portfolio performance</p>
-            </div>
-        </div>
-        <div class="family-body">
-            <div class="family-members-row">
-                <div class="member-chip fam1-chip"><svg class="icon" aria-hidden="true"><use href="#icon-user"/></svg> Ajit Gautam</div>
-                <div class="member-chip fam1-chip"><svg class="icon" aria-hidden="true"><use href="#icon-user"/></svg> Meenu Tyagi</div>
-            </div>
-            <div id="fam1Stats" class="family-stats"></div>
-            <div style="overflow-x:auto;margin-top:8px">
-                <table class="family-year-table" id="fam1Table">
-                    <thead><tr>
-                        <th>FY</th>
-                        <th>Ajit Return</th>
-                        <th>Meenu Return</th>
-                        <th>Combined Return</th>
-                        <th>Avg Capital</th>
-                        <th>Avg % Return</th>
-                    </tr></thead>
-                    <tbody></tbody>
-                    <tfoot><tr><td>Total</td><td id="f1AjitTotal">—</td><td id="f1MeenuTotal">—</td><td id="f1CombinedTotal">—</td><td>—</td><td id="f1AvgPct">—</td></tr></tfoot>
-                </table>
-            </div>
-        </div>
-    </div>
-
-    <!-- Family 2 -->
-    <div class="family-section" id="fam2Section">
-        <div class="family-header fam2-header dark-bg">
-            <div class="family-icon"><svg class="icon icon-lg" aria-hidden="true"><use href="#icon-home2"/></svg></div>
-            <div class="family-header-text">
-                <h3>Family 2</h3>
-                <p>Combined portfolio performance</p>
-            </div>
-        </div>
-        <div class="family-body">
-            <div class="family-members-row">
-                <div class="member-chip fam2-chip"><svg class="icon" aria-hidden="true"><use href="#icon-user"/></svg> Prem Singh</div>
-                <div class="member-chip fam2-chip"><svg class="icon" aria-hidden="true"><use href="#icon-user"/></svg> Ganga</div>
-            </div>
-            <div id="fam2Stats" class="family-stats"></div>
-            <div style="overflow-x:auto;margin-top:8px">
-                <table class="family-year-table" id="fam2Table">
-                    <thead><tr>
-                        <th>FY</th>
-                        <th>Prem Return</th>
-                        <th>Ganga Return</th>
-                        <th>Combined Return</th>
-                        <th>Avg Capital</th>
-                        <th>Avg % Return</th>
-                    </tr></thead>
-                    <tbody></tbody>
-                    <tfoot><tr><td>Total</td><td id="f2PremTotal">—</td><td id="f2GangaTotal">—</td><td id="f2CombinedTotal">—</td><td>—</td><td id="f2AvgPct">—</td></tr></tfoot>
-                </table>
-            </div>
-        </div>
-    </div>
-
-    <!-- ── GAUTAM FAMILY (ALL 4) ── -->
-    <div class="section-heading">
-        <div class="sh-icon"><svg class="icon icon-lg" aria-hidden="true"><use href="#icon-trophy"/></svg></div>
-        <h2>Gautam Family — All Members Combined</h2>
-        <div class="sh-line"></div>
-    </div>
+    <!-- ════════════ FAMILY SUMMARY VIEW ════════════ -->
+    <div id="familyView" style="display:none">
+        <div id="familyKpi" class="stat-grid"></div>
+        <div id="familyMembers" class="fam-members"></div>
 
     <div class="family-section" id="gautamFamilySection">
         <div class="family-header dark-bg" style="background:linear-gradient(135deg,#0f2027,#203a43,#2c5364)">
             <div class="family-icon"><svg class="icon icon-lg" aria-hidden="true"><use href="#icon-users"/></svg></div>
             <div class="family-header-text">
-                <h3>Gautam Family Portfolio</h3>
-                <p>Ajit Gautam · Meenu Tyagi · Prem Singh · Ganga — Consolidated view</p>
+                <h3>Consolidated FY Performance</h3>
+                <p>All members · Apr–Mar financial years</p>
             </div>
         </div>
         <div class="family-body">
@@ -2104,7 +2143,7 @@
             </div>
 
             <!-- KPI headline strip -->
-            <div id="gautamFamilyKPI" class="family-stats" style="margin-bottom:20px"></div>
+            <div id="gautamFamilyKPI" class="family-stats" style="display:none"></div>
 
             <!-- Year-wise breakdown table -->
             <div style="overflow-x:auto">
@@ -2143,31 +2182,105 @@
         </div>
     </div>
 
-    <!-- ── OVERALL SUMMARY ── -->
-    <div class="section-heading">
-        <div class="sh-icon"><svg class="icon icon-lg" aria-hidden="true"><use href="#icon-globe"/></svg></div>
-        <h2>Overall Financial Year Performance — All Users (Apr–Mar)</h2>
-        <div class="sh-line"></div>
+        <div class="fam-pair">
+    <div class="family-section" id="fam1Section">
+        <div class="family-header fam1-header dark-bg">
+            <div class="family-icon"><svg class="icon icon-lg" aria-hidden="true"><use href="#icon-home"/></svg></div>
+            <div class="family-header-text">
+                <h3>Family 1</h3>
+                <p>Ajit Gautam · Meenu Tyagi</p>
+            </div>
+        </div>
+        <div class="family-body">
+            <div class="family-members-row">
+                <div class="member-chip fam1-chip"><svg class="icon" aria-hidden="true"><use href="#icon-user"/></svg> Ajit Gautam</div>
+                <div class="member-chip fam1-chip"><svg class="icon" aria-hidden="true"><use href="#icon-user"/></svg> Meenu Tyagi</div>
+            </div>
+            <div id="fam1Stats" class="family-stats" style="display:none"></div>
+            <div style="overflow-x:auto;margin-top:8px">
+                <table class="family-year-table" id="fam1Table">
+                    <thead><tr>
+                        <th>FY</th>
+                        <th>Ajit Return</th>
+                        <th>Meenu Return</th>
+                        <th>Combined Return</th>
+                        <th>Avg Capital</th>
+                        <th>Avg % Return</th>
+                    </tr></thead>
+                    <tbody></tbody>
+                    <tfoot><tr><td>Total</td><td id="f1AjitTotal">—</td><td id="f1MeenuTotal">—</td><td id="f1CombinedTotal">—</td><td>—</td><td id="f1AvgPct">—</td></tr></tfoot>
+                </table>
+            </div>
+        </div>
     </div>
-    <div id="overallYearlySummary" class="cards-grid"></div>
+    <div class="family-section" id="fam2Section">
+        <div class="family-header fam2-header dark-bg">
+            <div class="family-icon"><svg class="icon icon-lg" aria-hidden="true"><use href="#icon-home2"/></svg></div>
+            <div class="family-header-text">
+                <h3>Family 2</h3>
+                <p>Prem Singh · Ganga</p>
+            </div>
+        </div>
+        <div class="family-body">
+            <div class="family-members-row">
+                <div class="member-chip fam2-chip"><svg class="icon" aria-hidden="true"><use href="#icon-user"/></svg> Prem Singh</div>
+                <div class="member-chip fam2-chip"><svg class="icon" aria-hidden="true"><use href="#icon-user"/></svg> Ganga</div>
+            </div>
+            <div id="fam2Stats" class="family-stats" style="display:none"></div>
+            <div style="overflow-x:auto;margin-top:8px">
+                <table class="family-year-table" id="fam2Table">
+                    <thead><tr>
+                        <th>FY</th>
+                        <th>Prem Return</th>
+                        <th>Ganga Return</th>
+                        <th>Combined Return</th>
+                        <th>Avg Capital</th>
+                        <th>Avg % Return</th>
+                    </tr></thead>
+                    <tbody></tbody>
+                    <tfoot><tr><td>Total</td><td id="f2PremTotal">—</td><td id="f2GangaTotal">—</td><td id="f2CombinedTotal">—</td><td>—</td><td id="f2AvgPct">—</td></tr></tfoot>
+                </table>
+            </div>
+        </div>
+    </div>
+        </div>
 
-    <!-- ── OVERALL CHARTS ── -->
-    <div class="section-heading">
-        <div class="sh-icon"><svg class="icon icon-lg" aria-hidden="true"><use href="#icon-line-chart"/></svg></div>
-        <h2>Overall Performance (All Users Combined)</h2>
-        <div class="sh-line"></div>
-    </div>
-    <div class="chart-grid full">
-        <div class="chart-card">
-            <div class="chart-card-title">Cumulative Return — All Users Comparison</div>
-            <div class="chart-canvas-wrap" style="height:480px"><canvas id="cumulativeAllUsersChart"></canvas></div>
+        <div class="chart-grid">
+            <div class="chart-card">
+                <div class="chart-card-title">Cumulative Return — All Members</div>
+                <div class="chart-canvas-wrap cw-md"><canvas id="cumulativeAllUsersChart"></canvas></div>
+            </div>
+            <div class="chart-card">
+                <div class="chart-card-title">Monthly % Return — All Members</div>
+                <div class="chart-canvas-wrap cw-md"><canvas id="overallMonthlyPercentageChart"></canvas></div>
+            </div>
         </div>
-    </div>
-    <div class="chart-grid full">
-        <div class="chart-card">
-            <div class="chart-card-title">Monthly % Return — All Users Compared</div>
-            <div class="chart-canvas-wrap" style="height:480px"><canvas id="overallMonthlyPercentageChart"></canvas></div>
+
+        <div id="overallYearlySummary" class="cards-grid" style="display:none"></div>
+
+        <details class="mini-card fam-details">
+            <summary>Member-wise FY breakdown <span>Equity+F&amp;O · Commodity · Bond · FY %</span></summary>
+        <div class="table-wrap">
+            <div class="table-scroll">
+                <table class="yearly-table compact-table" id="yearlySummary">
+                    <thead>
+                        <tr>
+                            <th>User</th>
+                            <th>FY</th>
+                            <th>Total Return</th>
+                            <th>Equity + F&O</th>
+                            <th>Commodity</th>
+                            <th>Bond Interest</th>
+                            <th>Avg Capital</th>
+                            <th>FY Return %</th>
+                            <th>Group</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
         </div>
+        </details>
     </div>
 
     <div class="footer">Gautam Family Financial Dashboard &copy; 2026</div>
@@ -2922,6 +3035,13 @@ function updateChartColors() {
 // ── Global State ──
 let allUserData = {};
 let currentUser = '';
+const FAMILY_VIEW = 'Family Summary';          // pseudo-profile: consolidated view, never stored
+function isFamilyView() { return currentUser === FAMILY_VIEW; }
+function _needMember(what) {
+    if (!isFamilyView()) return false;
+    showToast('Select a member profile first to ' + what + '.', 'warning');
+    return true;
+}
 let currentFinancialData = [];
 const STORAGE_KEY = 'financialDashboardData_v2';
 const FORM_FIELDS = ['newEquity','newFO','newCommodity','newBond','newDeposit'];
@@ -2945,48 +3065,9 @@ function restoreFormValues() {
 }
 
 function updateHeroSummary() {
-    if (!currentFinancialData.length) {
-        document.getElementById('heroLiveStats').innerHTML = '';
-        return;
-    }
-    const totalReturn = currentFinancialData.reduce((s, i) => s + (i.monthlyReturn || 0), 0);
-    const totalEquity = currentFinancialData.reduce((s, i) => s + (i.equityReturn || 0), 0);
-    const totalFO = currentFinancialData.reduce((s, i) => s + (i.foReturn || 0), 0);
-    const totalBond = currentFinancialData.reduce((s, i) => s + (i.bondInterest || 0), 0);
-    const totalCommodity = currentFinancialData.reduce((s, i) => s + (i.commodityReturn || 0), 0);
-    const bestMonth = currentFinancialData.reduce((best, item) => (item.monthlyReturn || 0) > (best.monthlyReturn || 0) ? item : best, currentFinancialData[0]);
-    const worstMonth = currentFinancialData.reduce((worst, item) => (item.monthlyReturn || 0) < (worst.monthlyReturn || 0) ? item : worst, currentFinancialData[0]);
-    const profileName = currentUser || '';
-    const bestAmount = bestMonth && bestMonth.monthlyReturn !== undefined ? fcPlain(bestMonth.monthlyReturn) : '—';
-    const worstAmount = worstMonth && worstMonth.monthlyReturn !== undefined ? fcPlain(worstMonth.monthlyReturn) : '—';
-    const now = new Date();
-    const MONTH_SHORT = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-    const curMonthKey = MONTH_SHORT[now.getMonth()] + '-' + String(now.getFullYear()).slice(2);
-    const curMonthEntry = currentFinancialData.find(d => d.month === curMonthKey);
-    const curMonthIdx = curMonthEntry ? currentFinancialData.indexOf(curMonthEntry) : -1;
-    const prevMonthEntry = curMonthIdx > 0 ? currentFinancialData[curMonthIdx - 1] : (currentFinancialData.length ? currentFinancialData[currentFinancialData.length - 1] : null);
-    const targetCapital = prevMonthEntry ? ((prevMonthEntry.capitalUsed || 0) + (prevMonthEntry.deposit || 0) + (prevMonthEntry.monthlyReturn || 0)) : 0;
-    const targetVal = targetCapital * 0.015;
-    const curMonthLabel = MONTH_SHORT[now.getMonth()] + '-' + now.getFullYear();
-    const curReturn = curMonthEntry ? (curMonthEntry.monthlyReturn || 0) : 0;
-    const targetPct = targetVal > 0 ? ((curReturn / targetVal) * 100).toFixed(0) : 0;
-    const targetMet = curReturn >= targetVal;
-    const curFY = getFinancialYear(curMonthKey);
-    const fyReturn = currentFinancialData.filter(d => getFinancialYear(d.month) === curFY).reduce((s, i) => s + (i.monthlyReturn || 0), 0);
-    document.getElementById('heroLiveStats').innerHTML = `
-        <div class="hero-stat"><div class="label">Total return</div><div class="value">${fcPlain(totalReturn)}</div>
-            <div class="stat-sub" style="margin-top:8px">FY ${curFY} (Apr–Mar) to date: <strong>${fcPlain(fyReturn)}</strong></div>
-            <div class="stat-sub" style="margin-top:4px">Equity: ${fcPlain(totalEquity)} &nbsp; | &nbsp; F&amp;O: ${fcPlain(totalFO)} &nbsp; | &nbsp; Bond: ${fcPlain(totalBond)} &nbsp; | &nbsp; Commodity: ${fcPlain(totalCommodity)}</div>
-        </div>
-        <div class="hero-stat" style="border-left:3px solid ${targetMet ? 'var(--emerald)' : 'var(--gold)'}">
-            <div class="label">${curMonthLabel} Minimum Target (1.5%)</div>
-            <div class="value" style="color:var(--gold);font-size:20px">${fcPlain(targetVal)}</div>
-            <div class="stat-sub" style="margin-top:6px">Current: <span style="font-weight:700;color:${targetMet ? 'var(--emerald)' : 'var(--crimson)'}">${fcPlain(curReturn)}</span> &nbsp;(${targetPct}% of target${targetMet ? ' ✓' : ''})</div>
-        </div>
-        <div class="hero-stat"><div class="label">Best month</div><div class="best-value">${bestMonth.month || '—'}</div><div class="stat-sub" style="margin-top:6px;color:var(--emerald);font-weight:700">${bestAmount}</div></div>
-        <div class="hero-stat"><div class="label">Worst month</div><div class="worst-value">${worstMonth.month || '—'}</div><div class="stat-sub" style="margin-top:6px;color:var(--crimson);font-weight:700">${worstAmount}</div></div>
-    `;
-    runCountUpOnKPIs();
+    // Merged into the single KPI row (updateKPIStrip); kept for callers.
+    const el = document.getElementById('heroLiveStats');
+    if (el) el.innerHTML = '';
 }
 
 // ── Family Definitions ──
@@ -3201,7 +3282,14 @@ const baseChartConfig = {
             align: ctx => ctx.dataset.data[ctx.dataIndex] >= 0 ? 'top' : 'bottom',
             offset: 2, clip: false,
             display: function(context) {
-                return !_isMobileChart(context.chart);
+                if (_isMobileChart(context.chart)) return false;
+                // Label only the key points: latest, highest and lowest value
+                const a = context.dataset.data, i = context.dataIndex, v = a[i];
+                if (v === null || v === undefined || typeof v !== 'number') return false;
+                let li = a.length - 1; while (li >= 0 && typeof a[li] !== 'number') li--;
+                if (i === li) return true;
+                const nums = a.filter(x => typeof x === 'number');
+                return v === Math.max(...nums) || v === Math.min(...nums);
             },
             formatter: function(value, context) {
                 if (value === null || value === undefined) return '';
@@ -3345,7 +3433,7 @@ function loadFromLocalCache() {
 }
 
 async function saveUserData() {
-    if (!currentUser) return;
+    if (!currentUser || isFamilyView()) return;
     const entries = allUserData[currentUser] || [];
     saveToLocalCache();
     try {
@@ -3441,6 +3529,8 @@ function setupRealtimeSync() {
             allUserData[key] = newEntries;
             if (key === currentUser) {
                 currentFinancialData = newEntries;
+                changed = true;
+            } else if (isFamilyView()) {
                 changed = true;
             }
         });
@@ -3626,11 +3716,39 @@ function showProfileSelectScreen() {
     _buildPsCards();
 }
 
+function _applyProfileUI(name) {
+    const fv = name === FAMILY_VIEW;
+    document.getElementById('tableTitle').textContent = `${name} — Monthly Data`;
+    document.getElementById('chartsTitle').textContent = 'Financial Year Summary';
+    document.querySelectorAll('.user-pill').forEach(p => {
+        p.classList.remove('active-f1', 'active-f2', 'active-fam');
+        if (p.getAttribute('data-user') === name) {
+            const f = getFamilyForUser(name);
+            p.classList.add(fv ? 'active-fam' : f === 1 ? 'active-f1' : 'active-f2');
+            const r = p.querySelector('input[type="radio"]');
+            if (r) r.checked = true;
+        }
+    });
+    const mf = document.getElementById('manageForUser');
+    if (mf) mf.textContent = fv ? '— select a member first' : '— ' + name;
+}
+
+function toggleManagePanel() {
+    const p = document.getElementById('managePanel');
+    if (p) p.style.display = p.style.display === 'none' ? '' : 'none';
+}
+
 function _buildPsCards() {
     const wrap = document.getElementById('psCards');
     if (!wrap) return;
     wrap.innerHTML = '';
     const familyLabel = { 1: 'Family 1', 2: 'Family 2' };
+    const fc = document.createElement('button');
+    fc.className = 'ps-card ps-fam-card';
+    fc.setAttribute('tabindex', '0');
+    fc.innerHTML = `<div class="ps-avatar">GF</div><div class="ps-name">${FAMILY_VIEW}</div><div class="ps-family">All members</div>`;
+    fc.addEventListener('click', () => psSelectProfile(FAMILY_VIEW));
+    wrap.appendChild(fc);
     (Object.keys(allUserData).length ? Object.keys(allUserData) : DEFAULT_PROFILES).forEach(name => {
         const fam = getFamilyForUser(name);
         const initials = name.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
@@ -3664,18 +3782,8 @@ function _psUnlockProfile(name) {
     profileUnlocked = true;
     editUnlocked = DEVICE_TRUSTED || editUnlocked;
     currentFinancialData = allUserData[currentUser] || [];
-    document.getElementById('tableTitle').textContent = `${currentUser} — Monthly Data`;
-    document.getElementById('chartsTitle').textContent = `${currentUser} — Monthly Performance`;
-    document.querySelectorAll('.user-pill').forEach(p => {
-        p.classList.remove('active-f1','active-f2');
-        if (p.getAttribute('data-user') === currentUser) {
-            const f = getFamilyForUser(currentUser);
-            p.classList.add(f === 1 ? 'active-f1' : 'active-f2');
-            p.querySelector('input[type="radio"]').checked = true;
-        }
-    });
+    _applyProfileUI(currentUser);
     initMonthYearDropdowns();
-    collapseTableSection();
     document.getElementById('mainContent').style.display = '';
     document.getElementById('pageNav').style.display = '';
     document.getElementById('aiChatFab').style.display = '';
@@ -3719,23 +3827,13 @@ async function initializeUserManagement() {
 
     // Resume session from previous tab/refresh without re-entering password
     const sessionUser = sessionStorage.getItem('gp_session_user');
-    if (sessionUser && allUserData[sessionUser]) {
+    if (sessionUser && (allUserData[sessionUser] || sessionUser === FAMILY_VIEW)) {
         currentUser = sessionUser;
         profileUnlocked = true;
         editUnlocked = DEVICE_TRUSTED;
         currentFinancialData = allUserData[currentUser] || [];
-        document.getElementById('tableTitle').textContent = `${currentUser} — Monthly Data`;
-        document.getElementById('chartsTitle').textContent = `${currentUser} — Monthly Performance`;
-        document.querySelectorAll('.user-pill').forEach(p => {
-            p.classList.remove('active-f1','active-f2');
-            if (p.getAttribute('data-user') === currentUser) {
-                const f = getFamilyForUser(currentUser);
-                p.classList.add(f === 1 ? 'active-f1' : 'active-f2');
-                p.querySelector('input[type="radio"]').checked = true;
-            }
-        });
+        _applyProfileUI(currentUser);
         initMonthYearDropdowns();
-        collapseTableSection();
         document.getElementById('profileSelectScreen').style.display = 'none';
         document.getElementById('mainContent').style.display = '';
         document.getElementById('pageNav').style.display = '';
@@ -3778,6 +3876,12 @@ function _showDbLoading(show) {
 function rebuildRadios() {
     const wrap = document.getElementById('userSelectionRadios');
     wrap.innerHTML = '';
+    const fp = document.createElement('label');
+    fp.className = 'user-pill fam-pill';
+    fp.setAttribute('data-user', FAMILY_VIEW);
+    fp.innerHTML = `<input type="radio" name="userSelection" value="${FAMILY_VIEW}" id="ur_family-summary"> 👨‍👩‍👧‍👦 ${FAMILY_VIEW}`;
+    fp.addEventListener('click', () => { if (currentUser !== FAMILY_VIEW) switchUser(FAMILY_VIEW); });
+    wrap.appendChild(fp);
     Object.keys(allUserData).sort().forEach(username => {
         const fam = getFamilyForUser(username);
         const div = document.createElement('label');
@@ -3790,7 +3894,7 @@ function rebuildRadios() {
             ${fam ? `<span style="font-size:10px;opacity:.6">F${fam}</span>` : ''}
         `;
         div.addEventListener('click', () => {
-            document.querySelectorAll('.user-pill').forEach(p => p.classList.remove('active-f1','active-f2'));
+            document.querySelectorAll('.user-pill').forEach(p => p.classList.remove('active-f1','active-f2','active-fam'));
             const f = getFamilyForUser(username);
             div.classList.add(f === 1 ? 'active-f1' : 'active-f2');
             document.querySelector(`input[name="userSelection"][value="${username}"]`).checked = true;
@@ -3809,19 +3913,9 @@ function switchUser(username) {
     if (container) container.classList.add('switching');
     setTimeout(() => {
         currentUser = username;
-        currentFinancialData = allUserData[currentUser] || [];
-        document.getElementById('tableTitle').textContent = `${username} — Monthly Data`;
-        document.getElementById('chartsTitle').textContent = `${username} — Monthly Performance`;
-        document.querySelectorAll('.user-pill').forEach(p => {
-            p.classList.remove('active-f1','active-f2');
-            if (p.getAttribute('data-user') === username) {
-                const f = getFamilyForUser(username);
-                p.classList.add(f === 1 ? 'active-f1' : 'active-f2');
-                p.querySelector('input[type="radio"]').checked = true;
-            }
-        });
+        currentFinancialData = isFamilyView() ? [] : (allUserData[currentUser] || []);
+        _applyProfileUI(username);
         initMonthYearDropdowns();
-        collapseTableSection();
         sessionStorage.setItem('gp_session_user', username);
         document.getElementById('mainContent').style.display = '';
         document.getElementById('pageNav').style.display = '';
@@ -3849,15 +3943,14 @@ function deleteUser() {
         const checked = document.querySelector('input[name="userSelection"]:checked');
         if (!checked) { showToast('Select a user to delete.', 'warning'); return; }
         const del = checked.value;
+        if (del === FAMILY_VIEW) { showToast('Select a member profile to delete.', 'warning'); return; }
         if (Object.keys(allUserData).length <= 1) { showToast('Cannot delete the last user.', 'error'); return; }
         showConfirmToast(`Delete "${del}" and all their data? This cannot be undone.`, () => {
             delete allUserData[del];
             db.collection(FS_COLLECTION).doc(del).delete()
                 .catch(e => console.error('Firestore delete failed for', del, e));   // remove from database completely
             rebuildRadios();
-            const remaining = Object.keys(allUserData).sort();
-            switchUser(remaining[0]);
-            saveUserData();
+            switchUser(FAMILY_VIEW);
             showToast(`User "${del}" deleted.`, 'success');
         }, 'Delete User');
     });
@@ -3882,6 +3975,7 @@ function initMonthYearDropdowns() {
 }
 
 function addNewMonth() {
+    if (_needMember('add a month')) return;
     requirePassword(() => {
         const m = document.getElementById('newMonthSelect').value;
         const y = document.getElementById('newYearSelect').value;
@@ -3938,24 +4032,44 @@ function calculateMetrics() {
 
 // ── KPI Strip ──
 function updateKPIStrip() {
-    if (!currentFinancialData.length) { document.getElementById('kpiStrip').innerHTML = ''; return; }
-    const totalReturn = currentFinancialData.reduce((s,i) => s + (i.monthlyReturn||0), 0);
-    const totalEquityFo = currentFinancialData.reduce((s,i) => s + (i.equityFo||0), 0);
-    const totalBond = currentFinancialData.reduce((s,i) => s + (i.bondInterest||0), 0);
-    const totalCommodity = currentFinancialData.reduce((s,i) => s + (i.commodityReturn||0), 0);
-    const lastCapital = currentFinancialData[currentFinancialData.length-1].capitalUsed || 0;
-    const avgPct = currentFinancialData.reduce((s,i) => s + parseFloat(i.percentage||0), 0) / currentFinancialData.length;
-    const bestMonth = currentFinancialData.reduce((best,i) => (i.monthlyReturn||0) > (best.monthlyReturn||0) ? i : best, currentFinancialData[0]);
-
-    document.getElementById('kpiStrip').innerHTML = `
-        <div class="stat-card"><div class="stat-label">Total Return</div><div class="stat-value ${totalReturn>=0?'pos':'neg'}" data-countup="${totalReturn}" data-countup-fmt="lakh">${fcPlain(totalReturn)}</div><div class="stat-sub">${currentFinancialData.length} months</div></div>
-        <div class="stat-card"><div class="stat-label">Equity + F&O</div><div class="stat-value ${totalEquityFo>=0?'pos':'neg'}" data-countup="${totalEquityFo}" data-countup-fmt="lakh">${fcPlain(totalEquityFo)}</div><div class="stat-sub">Trading returns</div></div>
-        <div class="stat-card"><div class="stat-label">Commodity</div><div class="stat-value ${totalCommodity>=0?'pos':'neg'}" data-countup="${totalCommodity}" data-countup-fmt="lakh">${fcPlain(totalCommodity)}</div><div class="stat-sub">Commodity returns</div></div>
-        <div class="stat-card"><div class="stat-label">Bond Income</div><div class="stat-value pos" data-countup="${totalBond}" data-countup-fmt="lakh">${fcPlain(totalBond)}</div><div class="stat-sub">Interest earned</div></div>
-        <div class="stat-card"><div class="stat-label">Current Capital</div><div class="stat-value" data-countup="${lastCapital}" data-countup-fmt="cr">${fcPlain(lastCapital)}</div><div class="stat-sub">Latest month</div></div>
-        <div class="stat-card"><div class="stat-label">Avg Monthly %</div><div class="stat-value ${avgPct>=0?'pos':'neg'}" data-countup="${avgPct}" data-countup-fmt="pct">${avgPct.toFixed(2)}%</div><div class="stat-sub">Return rate</div></div>
-        <div class="stat-card"><div class="stat-label">Best Month</div><div class="stat-value pos">${bestMonth.month}</div><div class="stat-sub">${fcPlain(bestMonth.monthlyReturn||0)}</div></div>
-    `;
+    const el = document.getElementById('kpiStrip');
+    const d = currentFinancialData;
+    if (!d.length) { el.innerHTML = ''; return; }
+    const sum = f => d.reduce((s, i) => s + (i[f] || 0), 0);
+    const totalReturn = sum('monthlyReturn'), totalEquityFo = sum('equityFo'), totalBond = sum('bondInterest'), totalCommodity = sum('commodityReturn');
+    const lastCapital = d[d.length - 1].capitalUsed || 0;
+    const avgPct = d.reduce((s, i) => s + parseFloat(i.percentage || 0), 0) / d.length;
+    const wins = d.filter(i => (i.monthlyReturn || 0) > 0).length;
+    const winRate = wins / d.length * 100;
+    const best = d.reduce((b, i) => (i.monthlyReturn || 0) > (b.monthlyReturn || 0) ? i : b, d[0]);
+    const worst = d.reduce((w, i) => (i.monthlyReturn || 0) < (w.monthlyReturn || 0) ? i : w, d[0]);
+    // current FY + monthly target
+    const MS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    const now = new Date();
+    const curKey = MS[now.getMonth()] + '-' + String(now.getFullYear()).slice(2);
+    const curFY = getFinancialYear(curKey);
+    const fy = calcYearlyForUser(d)['FY ' + curFY] || calcYearlyForUser(d)[curFY];
+    const fyReturn = fy ? fy.total : 0;
+    const curEntry = d.find(x => x.month === curKey);
+    const ci = curEntry ? d.indexOf(curEntry) : -1;
+    const prev = ci > 0 ? d[ci - 1] : d[d.length - 1];
+    const targetVal = prev ? ((prev.capitalUsed || 0) + (prev.deposit || 0) + (prev.monthlyReturn || 0)) * 0.015 : 0;
+    const curReturn = curEntry ? (curEntry.monthlyReturn || 0) : 0;
+    const tPct = targetVal > 0 ? (curReturn / targetVal * 100) : 0;
+    const met = curReturn >= targetVal && targetVal > 0;
+    const pn = v => v >= 0 ? 'pos' : 'neg';
+    const card = (label, val, sub, cls = '', extra = '') => `<div class="stat-card ${extra}"><div class="stat-label">${label}</div><div class="stat-value ${cls}">${val}</div><div class="stat-sub">${sub}</div></div>`;
+    el.innerHTML =
+        `<div class="stat-card kpi-main"><div class="stat-label">Total Return · ${d.length} months</div>
+            <div class="stat-value ${pn(totalReturn)}" data-countup="${totalReturn}" data-countup-fmt="lakh">${fcPlain(totalReturn)}</div>
+            <div class="kpi-break"><span>Eq+F&amp;O <b class="${pn(totalEquityFo)}">${fcPlain(totalEquityFo)}</b></span><span>Commodity <b class="${pn(totalCommodity)}">${fcPlain(totalCommodity)}</b></span><span>Bond <b class="pos">${fcPlain(totalBond)}</b></span></div></div>` +
+        card(`FY ${curFY} to date`, fcPlain(fyReturn), fy ? `${fy.annualPct.toFixed(2)}% on avg capital` : 'no data', pn(fyReturn)) +
+        card(`${MS[now.getMonth()]} target (1.5%)`, fcPlain(targetVal), `Actual ${fcPlain(curReturn)} · ${tPct.toFixed(0)}%${met ? ' ✓' : ''}`, met ? 'pos' : '') +
+        card('Best Month', fcPlain(best.monthlyReturn || 0), best.month || '—', 'pos') +
+        card('Worst Month', fcPlain(worst.monthlyReturn || 0), worst.month || '—', pn(worst.monthlyReturn || 0)) +
+        card('Current Capital', fcPlain(lastCapital), 'latest month') +
+        card('Avg Monthly %', avgPct.toFixed(2) + '%', 'simple average', pn(avgPct)) +
+        card('Win Rate', winRate.toFixed(0) + '%', `${wins} of ${d.length} months +ve`, winRate >= 50 ? 'pos' : 'neg');
     runCountUpOnKPIs();
 }
 
@@ -4036,7 +4150,7 @@ function updateCharts() {
         } }],
         options: {
             ...baseChartConfig,
-            scales: { ...baseChartConfig.scales, x: { ...baseChartConfig.scales.x, ticks: { ...baseChartConfig.scales.x.ticks, autoSkip: false, maxRotation: 45, minRotation: 30 } }, y: { ...baseChartConfig.scales.y, ticks: _mkYTicks(v => v.toFixed(1)+'%'), border:{display:false} } }
+            scales: { ...baseChartConfig.scales, x: { ...baseChartConfig.scales.x, ticks: { ...baseChartConfig.scales.x.ticks, autoSkip: true, maxTicksLimit: 9, maxRotation: 0, minRotation: 0 } }, y: { ...baseChartConfig.scales.y, ticks: _mkYTicks(v => v.toFixed(1)+'%'), border:{display:false} } }
         }
     });
     const retFaces = retData.map((v, i) => {
@@ -4061,7 +4175,7 @@ function updateCharts() {
                 return g;
             });
         } }],
-        options: { ...baseChartConfig, scales: { ...baseChartConfig.scales, x: { ...baseChartConfig.scales.x, ticks: { ...baseChartConfig.scales.x.ticks, autoSkip: false, maxRotation: 45, minRotation: 30 } } } }
+        options: { ...baseChartConfig, scales: { ...baseChartConfig.scales, x: { ...baseChartConfig.scales.x, ticks: { ...baseChartConfig.scales.x.ticks, autoSkip: true, maxTicksLimit: 9, maxRotation: 0, minRotation: 0 } } } }
     });
 }
 
@@ -4450,12 +4564,12 @@ function updateCumulativeAllUsersChart() {
         gradFill.addColorStop(0, color + '28');
         gradFill.addColorStop(1, color + '02');
         return { label: username, data: cumData, borderColor: color, segment: { borderColor: ctx => ctx.p1.parsed.y < 0 ? '#e74c3c' : color }, borderWidth: 3, backgroundColor: gradFill, fill: true, tension: 0.38, pointRadius: function(ctx) { return _isMobileChart(ctx.chart) ? 2 : 5; }, pointHoverRadius: 9, pointBackgroundColor: cumData.map(v => v === null ? color : (v < 0 ? '#e74c3c' : color)), pointBorderColor: function() { return document.body.classList.contains('dark-mode') ? '#182136' : '#fff'; }, pointBorderWidth: 2, spanGaps: true,
-            datalabels: { display: ctx => !_isMobileChart(ctx.chart) && ctx.dataIndex % 2 === 0 && ctx.dataset.data[ctx.dataIndex] !== null, anchor: 'end', align: 'top', offset: 4, color, font: { size: 10, weight: '600' }, formatter: v => { const a=Math.abs(v); if(a>=10000000) return (v<0?'-':'')+'₹'+(a/10000000).toFixed(1)+'Cr'; if(a>=100000) return (v<0?'-':'')+'₹'+(a/100000).toFixed(1)+'L'; return (v<0?'-':'')+'₹'+a.toLocaleString('en-IN',{maximumFractionDigits:0}); } }
+            datalabels: { display: ctx => { if (_isMobileChart(ctx.chart)) return false; const a = ctx.dataset.data; let li = a.length - 1; while (li >= 0 && (a[li] === null || a[li] === undefined)) li--; return ctx.dataIndex === li; }, anchor: 'end', align: 'top', offset: 4, color, font: { size: 10, weight: '600' }, formatter: v => { const a=Math.abs(v); if(a>=10000000) return (v<0?'-':'')+'₹'+(a/10000000).toFixed(1)+'Cr'; if(a>=100000) return (v<0?'-':'')+'₹'+(a/100000).toFixed(1)+'L'; return (v<0?'-':'')+'₹'+a.toLocaleString('en-IN',{maximumFractionDigits:0}); } }
         };
     });
     cumulativeAllUsersChart = new Chart(canvas, {
         type: 'line', data: { labels: allMonths, datasets },
-        options: { ...baseChartConfig, layout: { padding: { top: 32, right: 20, bottom: 8, left: 8 } }, plugins: { ...baseChartConfig.plugins, datalabels: { ...baseChartConfig.plugins.datalabels, display: ctx => !_isMobileChart(ctx.chart) && ctx.dataIndex % 2 === 0 && ctx.dataset.data[ctx.dataIndex] !== null } }, scales: { ...baseChartConfig.scales, x: { ...baseChartConfig.scales.x, ticks: { color: function() { return document.body.classList.contains('dark-mode') ? '#94a3b8' : '#8896a8'; }, font: { size: 11 }, maxRotation: 45 } }, y: { ...baseChartConfig.scales.y, ticks: _mkYTicks(v => { const a=Math.abs(v); if(a>=10000000)return (v<0?'-':'')+'₹'+(a/10000000).toFixed(1)+'Cr'; if(a>=100000)return (v<0?'-':'')+'₹'+(a/100000).toFixed(1)+'L'; return v.toLocaleString('en-IN'); }), border:{display:false} } } }
+        options: { ...baseChartConfig, layout: { padding: { top: 32, right: 20, bottom: 8, left: 8 } }, plugins: { ...baseChartConfig.plugins, datalabels: { ...baseChartConfig.plugins.datalabels, display: ctx => { if (_isMobileChart(ctx.chart)) return false; const a = ctx.dataset.data; let li = a.length - 1; while (li >= 0 && (a[li] === null || a[li] === undefined)) li--; return ctx.dataIndex === li; } } }, scales: { ...baseChartConfig.scales, x: { ...baseChartConfig.scales.x, ticks: { color: function() { return document.body.classList.contains('dark-mode') ? '#94a3b8' : '#8896a8'; }, font: { size: 11 }, autoSkip: true, maxTicksLimit: 12, maxRotation: 0 } }, y: { ...baseChartConfig.scales.y, ticks: _mkYTicks(v => { const a=Math.abs(v); if(a>=10000000)return (v<0?'-':'')+'₹'+(a/10000000).toFixed(1)+'Cr'; if(a>=100000)return (v<0?'-':'')+'₹'+(a/100000).toFixed(1)+'L'; return v.toLocaleString('en-IN'); }), border:{display:false} } } }
     });
 }
 
@@ -4483,12 +4597,13 @@ function updateMonthlyPercentageAllUsersChart() {
     });
     overallMonthlyPercentageChart = new Chart(canvas, {
         type: 'line', data: { labels: allMonths, datasets },
-        options: { ...baseChartConfig, layout: { padding: { top: 32, right: 20, bottom: 8, left: 8 } }, plugins: { ...baseChartConfig.plugins, datalabels: { ...baseChartConfig.plugins.datalabels, display: ctx => !_isMobileChart(ctx.chart) && ctx.dataset.data[ctx.dataIndex] !== null } }, scales: { ...baseChartConfig.scales, x: { ...baseChartConfig.scales.x, ticks: { color: function() { return document.body.classList.contains('dark-mode') ? '#94a3b8' : '#8896a8'; }, font: { size: 11 }, maxRotation: 45 } }, y: { ...baseChartConfig.scales.y, ticks: _mkYTicks(v => v.toFixed(1)+'%'), border:{display:false} } } }
+        options: { ...baseChartConfig, layout: { padding: { top: 32, right: 20, bottom: 8, left: 8 } }, plugins: { ...baseChartConfig.plugins, datalabels: { ...baseChartConfig.plugins.datalabels, display: ctx => { if (_isMobileChart(ctx.chart)) return false; const a = ctx.dataset.data; let li = a.length - 1; while (li >= 0 && (a[li] === null || a[li] === undefined)) li--; return ctx.dataIndex === li; } } }, scales: { ...baseChartConfig.scales, x: { ...baseChartConfig.scales.x, ticks: { color: function() { return document.body.classList.contains('dark-mode') ? '#94a3b8' : '#8896a8'; }, font: { size: 11 }, autoSkip: true, maxTicksLimit: 12, maxRotation: 0 } }, y: { ...baseChartConfig.scales.y, ticks: _mkYTicks(v => v.toFixed(1)+'%'), border:{display:false} } } }
     });
 }
 
 // ── Excel ──
 function downloadExcel() {
+    if (_needMember('export to Excel')) return;
     if (!currentFinancialData.length) { showToast('No data to download.', 'warning'); return; }
     // Ensure derived fields (equityFo, monthlyReturn, percentage, capitalUsed) are up to date
     calculateMetrics();
@@ -4520,6 +4635,7 @@ function uploadExcel(event) {
     const file = event.target.files[0];
     if (!file) return;
     const fileInput = event.target;
+    if (_needMember('upload Excel')) { fileInput.value = ''; return; }
     requirePassword(() => {
     const reader = new FileReader();
     reader.onload = e => {
@@ -4667,6 +4783,102 @@ function updateGautamFamilySection() {
 
 }
 
+// ── Redesign: per-member FY table + family summary renderers ──
+function _curFyKey() {
+    const MS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    const now = new Date();
+    return 'FY ' + getFinancialYear(MS[now.getMonth()] + '-' + String(now.getFullYear()).slice(2));
+}
+function _pctSpan(p) { return `<span class="${p >= 0 ? 'pos' : 'neg'}">${p.toFixed(2)}%</span>`; }
+function _amtSpan(v) { return `<span class="${v >= 0 ? 'pos' : 'neg'}">${fcPlain(v)}</span>`; }
+
+function updateUserFyTable() {
+    const tb = document.querySelector('#userFyTable tbody');
+    if (!tb) return;
+    const y = calcYearlyForUser(currentFinancialData);
+    const yrs = Object.keys(y).sort().reverse();
+    if (!yrs.length) { tb.innerHTML = '<tr><td colspan="5" style="text-align:center;color:var(--text-muted)">No data yet — use “Manage data” to add a month.</td></tr>'; return; }
+    tb.innerHTML = yrs.map(yr => {
+        const d = y[yr];
+        return `<tr>
+            <td><strong>${fyCell(yr.replace('FY ', ''), d.count)}</strong></td>
+            <td>${_amtSpan(d.total)}</td>
+            <td>${fcPlain(d.equity + d.fo)}</td>
+            <td>${fcPlain(d.avgCapital)}</td>
+            <td><strong>${_pctSpan(d.annualPct)}</strong></td>
+        </tr>`;
+    }).join('');
+}
+
+function _memberSnapshot(name) {
+    const data = allUserData[name] || [];
+    const cur = _curFyKey();
+    const y = calcYearlyForUser(data);
+    const last = data.length ? data[data.length - 1] : null;
+    return {
+        name, fam: getFamilyForUser(name), months: data.length,
+        allTime: data.reduce((s, e) => s + (e.monthlyReturn || 0), 0),
+        deposits: data.reduce((s, e) => s + (e.deposit || 0), 0),
+        capital: last ? (last.capitalUsed || 0) : 0,
+        lastMonth: last ? last.month : '—', lastRet: last ? (last.monthlyReturn || 0) : 0,
+        lastPct: last ? Number(last.percentage || 0) : 0,
+        fy: y[cur] || null
+    };
+}
+
+function updateFamilyKpi() {
+    const el = document.getElementById('familyKpi');
+    if (!el) return;
+    const members = Object.keys(allUserData).map(_memberSnapshot);
+    const oy = calcOverallYearly();
+    const cur = _curFyKey();
+    const yrs = Object.keys(oy).sort();
+    const prevKey = yrs.filter(k => k < cur).pop();
+    const c = oy[cur], p = prevKey ? oy[prevKey] : null;
+    const allTime = members.reduce((s, m) => s + m.allTime, 0);
+    const capital = members.reduce((s, m) => s + m.capital, 0);
+    const deposits = members.reduce((s, m) => s + m.deposits, 0);
+    const active = members.filter(m => m.months > 0);
+    const best = active.filter(m => m.fy).sort((a, b) => b.fy.annualPct - a.fy.annualPct)[0];
+    const card = (label, val, sub, cls = '') => `<div class="stat-card"><div class="stat-label">${label}</div><div class="stat-value ${cls}">${val}</div><div class="stat-sub">${sub}</div></div>`;
+    el.innerHTML =
+        card(`${cur} Return`, fcPlain(c ? c.total : 0), c ? `${c.maxMonths || 0} mo · to date` : 'no data', c && c.total < 0 ? 'neg' : 'pos') +
+        card(`${cur} Return %`, c ? c.avgPct.toFixed(2) + '%' : '—', 'capital-weighted', c && c.avgPct < 0 ? 'neg' : 'pos') +
+        card('Capital Deployed', fcPlain(capital), `${active.length} members · deposits ${fcPlain(deposits)}`) +
+        card('All-time Return', fcPlain(allTime), `${yrs.length} FYs`, allTime < 0 ? 'neg' : 'pos') +
+        card(prevKey ? `${prevKey} Return %` : 'Last FY %', p ? p.avgPct.toFixed(2) + '%' : '—', p ? fcPlain(p.total) : '', p && p.avgPct < 0 ? 'neg' : 'pos') +
+        card('Top Member (FY)', best ? best.name.split(' ')[0] : '—', best ? best.fy.annualPct.toFixed(2) + '% FY return' : '', 'pos');
+}
+
+function updateFamilyMembers() {
+    const el = document.getElementById('familyMembers');
+    if (!el) return;
+    const order = n => { const f = getFamilyForUser(n); return (f || 9) * 100 + [...FAMILY_1, ...FAMILY_2].indexOf(n); };
+    const members = Object.keys(allUserData).sort((a, b) => order(a) - order(b)).map(_memberSnapshot);
+    const totalCap = members.reduce((s, m) => s + m.capital, 0) || 1;
+    const cur = _curFyKey();
+    el.innerHTML = '';
+    members.forEach(m => {
+        const b = document.createElement('button');
+        b.className = 'fm-card' + (m.fam === 2 ? ' f2' : '');
+        b.title = 'Open ' + m.name;
+        const ini = m.name.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
+        b.innerHTML = `
+            <div class="fm-top"><div class="fm-av">${ini}</div><div class="fm-name">${m.name}</div><div class="fm-tag">${m.fam ? 'F' + m.fam : ''}</div></div>
+            <div class="fm-rows">
+                <span>${cur}</span><b>${m.fy ? _amtSpan(m.fy.total) : '—'}</b>
+                <span>${cur} %</span><b>${m.fy ? _pctSpan(m.fy.annualPct) : '—'}</b>
+                <span>Last (${m.lastMonth})</span><b>${m.months ? _amtSpan(m.lastRet) : '—'}</b>
+                <span>All-time</span><b>${_amtSpan(m.allTime)}</b>
+                <span>Capital</span><b>${fcPlain(m.capital)}</b>
+                <span>Share</span><b>${(m.capital / totalCap * 100).toFixed(1)}%</b>
+            </div>
+            <div class="fm-bar"><i style="width:${(m.capital / totalCap * 100).toFixed(1)}%"></i></div>`;
+        b.addEventListener('click', () => switchUser(m.name));
+        el.appendChild(b);
+    });
+}
+
 // ── Master Update ──
 let _updateTimer = null;
 function scheduleUpdateAll() {
@@ -4674,21 +4886,33 @@ function scheduleUpdateAll() {
     _updateTimer = setTimeout(updateAll, 300);
 }
 function updateAll() {
-    currentFinancialData = allUserData[currentUser] || [];
+    const fv = isFamilyView();
+    currentFinancialData = fv ? [] : (allUserData[currentUser] || []);
+    const uvEl = document.getElementById('userView'), fvEl = document.getElementById('familyView');
+    if (uvEl) uvEl.style.display = fv ? 'none' : '';
+    if (fvEl) fvEl.style.display = fv ? '' : 'none';
+    const nav = document.getElementById('pageNav'), pb = document.getElementById('profileBar');
+    if (nav && pb && nav.offsetHeight) pb.style.top = nav.offsetHeight + 'px';
     calculateMetrics();
-    updateHeroSummary();
-    updateKPIStrip();
-    updateTable();
-    updateCharts();
-    updateCumulativeUserChart();
-    displayAllUsersYearlySummaries();
-    updateFamilySummaries();
-    updateGautamFamilySection();
-    updateOverallYearlySummary();
-    updateOverallCharts();
-    updateCumulativeAllUsersChart();
-    updateMonthlyPercentageAllUsersChart();
-    renderUpcomingPayouts();
+    if (fv) {
+        updateFamilyKpi();
+        updateFamilyMembers();
+        updateGautamFamilySection();
+        updateCumulativeAllUsersChart();
+        updateMonthlyPercentageAllUsersChart();
+        updateFamilySummaries();
+        updateOverallYearlySummary();
+        displayAllUsersYearlySummaries();
+        updateOverallCharts();
+    } else {
+        updateHeroSummary();
+        updateKPIStrip();
+        renderUpcomingPayouts();
+        updateCharts();
+        updateCumulativeUserChart();
+        updateTable();
+        updateUserFyTable();
+    }
     const tp = document.getElementById('taxPlannerPage');
     if (tp && tp.style.display !== 'none') renderTaxPlanner();
 }
@@ -4834,7 +5058,7 @@ function animateCountUp(el, endValue, duration, formatter) {
     const startVal = 0;
     function tick(now) {
         const elapsed = now - start;
-        const progress = Math.min(elapsed / duration, 1);
+        const progress = Math.max(0, Math.min(elapsed / duration, 1));
         const eased = 1 - Math.pow(1 - progress, 3);
         const current = startVal + (endValue - startVal) * eased;
         el.textContent = formatter(current);
@@ -4842,6 +5066,7 @@ function animateCountUp(el, endValue, duration, formatter) {
         else el.textContent = formatter(endValue);
     }
     requestAnimationFrame(tick);
+    setTimeout(() => { el.textContent = formatter(endValue); }, duration + 100);
 }
 
 function runCountUpOnKPIs() {
@@ -6228,18 +6453,12 @@ function renderUpcomingPayouts() {
     events.sort((a,b) => a.dt - b.dt);
     const next3 = events.slice(0, 3);
     const FULL_MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
-    strip.innerHTML = next3.map((e, i) => {
-        const badge = i === 0 ? '<span style="background:#059669;color:#fff;font-size:9px;font-weight:700;padding:1px 6px;border-radius:10px;letter-spacing:.04em;margin-left:6px">NEXT</span>' : '';
-        const daysAway = Math.ceil((e.dt - now) / 86400000);
-        const daysLabel = daysAway === 0 ? 'Today!' : daysAway === 1 ? 'Tomorrow' : `in ${daysAway} days`;
-        const dk = document.body.classList.contains('dark-mode');
-        return `<div style="flex:1;min-width:180px;background:${dk?'#182136':'#fff'};border:1px solid ${dk?'#2a3654':'#e2e8f0'};border-radius:12px;padding:14px 16px;box-shadow:${dk?'0 2px 8px rgba(0,0,0,0.3)':'0 2px 8px rgba(26,39,68,0.06)'};border-left:4px solid ${i===0?'#059669':'#0891b2'}">
-            <div style="font-size:10px;font-weight:700;color:${dk?'#94a3b8':'#64748b'};text-transform:uppercase;letter-spacing:.07em;margin-bottom:4px">Upcoming Payout #${i+1} ${badge}</div>
-            <div style="font-size:15px;font-weight:700;color:${dk?'#e2e8f0':'#1a2744'};margin-bottom:2px">${e.name}</div>
-            <div style="font-size:13px;color:#0891b2;font-weight:600;margin-bottom:4px">${FULL_MONTHS[e.month-1]} ${String(e.day).padStart(2,'0')}, ${e.dt.getFullYear()}</div>
-            <div style="font-size:18px;font-weight:800;color:#059669">${fINR2(e.perPayout)}</div>
-            <div style="font-size:10px;color:#94a3b8;margin-top:3px">${daysLabel}</div>
-        </div>`;
+    const MS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    if (!next3.length) { strip.innerHTML = ''; return; }
+    strip.innerHTML = '<span class="po-label">Upcoming payouts</span>' + next3.map((e, i) => {
+        const days = Math.ceil((e.dt - now) / 86400000);
+        const dl = days <= 0 ? 'today' : days === 1 ? 'tomorrow' : `in ${days}d`;
+        return `<span class="po-chip${i === 0 ? ' next' : ''}" title="${e.name}"><span class="po-date">${String(e.day).padStart(2,'0')} ${MS[e.month-1]} ${String(e.dt.getFullYear()).slice(2)}</span><span class="po-name">${e.name}</span><span class="po-amt">${fINR2(e.perPayout)}</span><span class="po-days">${dl}</span></span>`;
     }).join('');
 }
 
