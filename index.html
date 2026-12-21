@@ -1757,6 +1757,12 @@
         .po-chip .po-name { color: var(--text-muted); max-width: 190px; overflow: hidden; text-overflow: ellipsis; }
         .po-chip .po-amt { font-weight: 700; color: var(--emerald); }
         .po-chip .po-days { font-size: 10.5px; color: var(--text-muted); }
+        .po-pf { border-left-color: #6366f1; }
+        .po-pf b { font-weight: 700; }
+        .po-sep { width: 1px; height: 18px; background: var(--border); margin: 0 4px; }
+        .po-btn { font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 6px; border: 1px solid var(--border); background: var(--bg-card); color: var(--text); cursor: pointer; }
+        .po-btn:hover { border-color: #0891b2; color: #0891b2; }
+        .po-empty { font-size: 12px; color: var(--text-muted); }
         #kpiStrip.kpi-row { grid-template-columns: 1.9fr repeat(7, minmax(0, 1fr)); }
         #kpiStrip .stat-card { min-width: 0; }
         #kpiStrip .stat-sub { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -2057,6 +2063,7 @@
         <div id="heroLiveStats" style="display:none"></div>
         <div id="kpiStrip" class="stat-grid kpi-row"></div>
         <div id="upcomingPayoutsStrip" class="payout-strip"></div>
+        <input type="file" id="holdingsFileUv" accept=".xlsx,.xls,.csv" style="display:none" onchange="uploadHoldings(event)">
         <div class="uv-pair">
             <div class="mini-card uv-fy">
                 <div class="mini-head"><svg class="icon" aria-hidden="true"><use href="#icon-calendar"/></svg><h2 id="chartsTitle">Financial Year Summary</h2></div>
@@ -2292,7 +2299,7 @@
 
     <div class="section-heading" style="margin-top:28px">
         <div class="sh-icon">💼</div>
-        <h2>Portfolio Holdings — Ajit Gautam</h2>
+        <h2 id="holdingsTitle">Portfolio Holdings</h2>
         <div class="sh-line"></div>
         <button onclick="exportHoldingsToExcel()" class="export-btn" title="Export all holdings to Excel">
             ⬇ Export to Excel
@@ -2303,6 +2310,7 @@
             </button>
             <input type="file" id="holdingsFile" accept=".xlsx,.xls,.csv" onchange="uploadHoldings(event)">
         </div>
+        <span id="holdingsAsOf" style="font-size:11px;color:var(--text-muted);margin-left:10px"></span>
     </div>
 
     <!-- Summary strip -->
@@ -4888,6 +4896,7 @@ function scheduleUpdateAll() {
 function updateAll() {
     const fv = isFamilyView();
     currentFinancialData = fv ? [] : (allUserData[currentUser] || []);
+    if (currentUser) { activateHoldings(currentUser); const _hp = document.getElementById('holdingsPage'); if (_hp && _hp.style.display !== 'none') renderHoldings(); }
     const uvEl = document.getElementById('userView'), fvEl = document.getElementById('familyView');
     if (uvEl) uvEl.style.display = fv ? 'none' : '';
     if (fvEl) fvEl.style.display = fv ? '' : 'none';
@@ -5195,6 +5204,123 @@ const HOLDINGS_MF = [
     { name:'SBI Dividend Yield Fund',                            units:1375.942,  avgNav:14.10,   curNav:15.4958,   invested:19398.99,  curVal:21321.32,  pnl:1922.33,    chgPct:9.91 },
 ];
 
+// ── PER-MEMBER HOLDINGS ──
+// Each member's holdings live in Firestore collection FS_HOLDINGS_COLLECTION (doc id = member name),
+// cached in localStorage. The HOLDINGS_* arrays above always hold the *active* profile's holdings.
+const FS_HOLDINGS_COLLECTION = 'familyHoldings';
+const LS_HOLDINGS_KEY = 'gp_member_holdings_v1';
+const _hClone = o => JSON.parse(JSON.stringify(o));
+
+function bondKey(name) {
+    return String(name || '').toUpperCase().trim().replace(/-(GS|GB|SG|TB|BE|EQ|N\d)$/, '');
+}
+// Coupon master: rate (%), payout months, payout day, payFreq 4 = quarterly InvIT (coupon % of invested)
+const BOND_MASTER = {};
+HOLDINGS_BONDS.forEach(b => { BOND_MASTER[bondKey(b.name)] = { coupon: b.coupon, payMonths: b.payMonths, payDay: b.payDay, payFreq: b.payFreq }; });
+Object.assign(BOND_MASTER, {
+    '734GS2064': { coupon: 7.34, payMonths: [4, 10], payDay: 22 },   // 7.34% GS 2064 — 22 Apr / 22 Oct
+});
+function bondMeta(name, fallback) {
+    const k = bondKey(name);
+    if (BOND_MASTER[k]) return BOND_MASTER[k];
+    // Unknown G-sec: derive coupon from the name (e.g. 734GS2064 → 7.34%), dates unknown
+    const m = k.match(/^(\d{2,4})G(?:S|OI)\d{2,4}$/);
+    let coupon = fallback && fallback.coupon ? fallback.coupon : 0;
+    if (!coupon && m) coupon = parseFloat(m[1][0] + '.' + m[1].slice(1));
+    if (!coupon && /INVIT/.test(k)) return { coupon: 10, payMonths: [2, 5, 8, 11], payDay: 1, payFreq: 4 };
+    return { coupon, payMonths: (fallback && fallback.payMonths) || [], payDay: (fallback && fallback.payDay) || 1 };
+}
+function enrichBond(b) {
+    const m = bondMeta(b.name, b);
+    const out = Object.assign({}, b, { coupon: m.coupon || 0, payMonths: m.payMonths || [], payDay: m.payDay || 1 });
+    if (m.payFreq) out.payFreq = m.payFreq; else delete out.payFreq;
+    return out;
+}
+function bondAnnual(r) { return r.payFreq === 4 ? r.coupon/100*r.invested : r.coupon/100*r.qty*100; }
+
+const HOLDINGS_SEED = {
+    'Ajit Gautam': { bonds: _hClone(HOLDINGS_BONDS), gold: _hClone(HOLDINGS_GOLD), equity: _hClone(HOLDINGS_EQUITY), mf: _hClone(HOLDINGS_MF), asOf: '' },
+    'Ganga': { asOf: '2026-12-21', gold: [], equity: [], mf: [], bonds: [
+        { name:'709GOI74',     qty:13400, avgCost:93.81, ltp:93,    invested:1257069.13, curVal:1246200, pnl:-10869.13, chgPct:-0.86 },
+        { name:'734GS2064-GS', qty:10000, avgCost:96.65, ltp:96.28, invested:966500,     curVal:962800,  pnl:-3700,     chgPct:-0.38 },
+        { name:'IRBINVIT-IV',  qty:10000, avgCost:60.91, ltp:59.92, invested:609123.9,   curVal:599200,  pnl:-9923.9,   chgPct:-1.63 },
+    ] },
+};
+let memberHoldings = (() => { try { return JSON.parse(localStorage.getItem(LS_HOLDINGS_KEY)) || {}; } catch { return {}; } })();
+let activeHoldingsOwner = null;
+
+function getMemberHoldings(name) {
+    return memberHoldings[name] || HOLDINGS_SEED[name] || null;
+}
+function _fillArr(arr, rows) { arr.length = 0; (rows || []).forEach(r => arr.push(r)); }
+function _mergeRows(rows, isMf) {
+    const map = {};
+    rows.forEach(r => {
+        const k = r.name;
+        if (!map[k]) { map[k] = Object.assign({}, r); return; }
+        const t = map[k];
+        if (isMf) t.units += r.units; else t.qty += r.qty;
+        t.invested += r.invested; t.curVal += r.curVal; t.pnl += r.pnl;
+    });
+    return Object.values(map).map(t => {
+        const q = isMf ? t.units : t.qty;
+        if (q) { if (isMf) t.avgNav = t.invested / q; else t.avgCost = t.invested / q; }
+        t.chgPct = t.invested ? +(t.pnl / t.invested * 100).toFixed(2) : 0;
+        return t;
+    });
+}
+function activateHoldings(name) {
+    let h;
+    if (name === FAMILY_VIEW) {
+        const members = Object.keys(allUserData).filter(n => n !== FAMILY_VIEW);
+        const all = { bonds: [], gold: [], equity: [], mf: [] };
+        members.forEach(m => { const mh = getMemberHoldings(m); if (mh) Object.keys(all).forEach(c => all[c].push(...(mh[c] || []))); });
+        h = { bonds: _mergeRows(all.bonds), gold: _mergeRows(all.gold), equity: _mergeRows(all.equity), mf: _mergeRows(all.mf, true) };
+    } else {
+        h = getMemberHoldings(name) || { bonds: [], gold: [], equity: [], mf: [] };
+    }
+    _fillArr(HOLDINGS_BONDS, _hClone(h.bonds || []).map(enrichBond));
+    _fillArr(HOLDINGS_GOLD, _hClone(h.gold || []));
+    _fillArr(HOLDINGS_EQUITY, _hClone(h.equity || []));
+    _fillArr(HOLDINGS_MF, _hClone(h.mf || []));
+    activeHoldingsOwner = name;
+}
+function portfolioSummary() {
+    const all = [...HOLDINGS_BONDS, ...HOLDINGS_GOLD, ...HOLDINGS_EQUITY, ...HOLDINGS_MF];
+    const invested = sumField(all, 'invested'), curVal = sumField(all, 'curVal');
+    const annualInt = HOLDINGS_BONDS.reduce((s, r) => s + bondAnnual(r), 0);
+    return { count: all.length, invested, curVal, pnl: curVal - invested, annualInt, monthlyInt: annualInt / 12 };
+}
+async function saveMemberHoldings(name, h) {
+    memberHoldings[name] = _hClone(h);
+    try { localStorage.setItem(LS_HOLDINGS_KEY, JSON.stringify(memberHoldings)); } catch (e) {}
+    try {
+        await db.collection(FS_HOLDINGS_COLLECTION).doc(name).set(_hClone(h));
+        return true;
+    } catch (e) {
+        console.error('Holdings cloud save failed:', e);
+        showToast('Holdings saved on this device only (cloud sync failed)', 'warning');
+        return false;
+    }
+}
+async function loadMemberHoldingsCloud() {
+    try {
+        const snap = await db.collection(FS_HOLDINGS_COLLECTION).get();
+        snap.forEach(doc => { memberHoldings[doc.id] = doc.data(); });
+        // Seed members that have nothing in the cloud yet (first run)
+        for (const n of Object.keys(HOLDINGS_SEED)) {
+            if (n !== 'Ajit Gautam' && !snap.docs.some(d => d.id === n)) await saveMemberHoldings(n, HOLDINGS_SEED[n]);
+        }
+        localStorage.setItem(LS_HOLDINGS_KEY, JSON.stringify(memberHoldings));
+    } catch (e) { console.warn('Holdings cloud load failed — using local copy', e); }
+    if (currentUser) { activateHoldings(currentUser); refreshHoldingsViews(); }
+}
+function refreshHoldingsViews() {
+    if (typeof renderUpcomingPayouts === 'function') renderUpcomingPayouts();
+    const hp = document.getElementById('holdingsPage');
+    if (hp && hp.style.display !== 'none') renderHoldings();
+}
+
 // Bond coupon payout month names
 const MONTH_NAMES = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 
@@ -5327,6 +5453,8 @@ function uploadHoldings(event) {
     const file = event.target.files[0];
     if (!file) return;
     event.target.value = '';
+    const target = currentUser;
+    if (!target || isFamilyView()) { showToast('Select a member profile first — holdings are uploaded per member.', 'warning'); return; }
     requirePassword(() => {
         const reader = new FileReader();
         reader.onload = function(e) {
@@ -5373,13 +5501,13 @@ function uploadHoldings(event) {
 
                 const GOLD_SILVER = new Set(['GOLDETF','GOLDBEES','SILVER','SILVERBEES','SILVETF']);
                 const bondNameSet = new Set(HOLDINGS_BONDS.map(b => b.name));
-                const bondRe = /^\d{2,4}G(S|OI)\d{2,4}$/i;
+                const bondRe = /^\d{2,4}G(S|OI)\d{2,4}$/i;   // tested against bondKey() so '-GS' suffixes match
                 const invitRe = /INVIT/i;
                 const mfNameSet = new Set(HOLDINGS_MF.map(m => m.name.toLowerCase()));
 
                 function classify(name) {
                     const upper = name.toUpperCase();
-                    if (bondNameSet.has(name) || bondRe.test(name) || invitRe.test(name)) return 'bond';
+                    if (bondNameSet.has(name) || BOND_MASTER[bondKey(name)] || bondRe.test(bondKey(name)) || invitRe.test(name)) return 'bond';
                     if (GOLD_SILVER.has(upper)) return 'gold';
                     if (name.includes(' ') && name.split(/\s+/).length > 2) return 'mf';
                     if (mfNameSet.has(name.toLowerCase())) return 'mf';
@@ -5403,40 +5531,17 @@ function uploadHoldings(event) {
                     parsed[cat].push({name, qty, avgCost, ltp, invested, curVal, pnl, chgPct});
                 }
 
-                if (parsed.bond.length) {
-                    const oldMap = {};
-                    HOLDINGS_BONDS.forEach(b => oldMap[b.name] = b);
-                    HOLDINGS_BONDS.length = 0;
-                    parsed.bond.forEach(b => {
-                        const old = oldMap[b.name];
-                        HOLDINGS_BONDS.push({
-                            name: b.name, qty: b.qty, avgCost: b.avgCost, ltp: b.ltp,
-                            invested: b.invested, curVal: b.curVal, pnl: b.pnl, chgPct: b.chgPct,
-                            coupon: old ? old.coupon : 0,
-                            payMonths: old ? old.payMonths : [],
-                            payDay: old ? old.payDay : 1,
-                            ...(old && old.payFreq ? {payFreq: old.payFreq} : {})
-                        });
-                    });
-                }
-                if (parsed.gold.length) {
-                    HOLDINGS_GOLD.length = 0;
-                    parsed.gold.forEach(g => HOLDINGS_GOLD.push(g));
-                }
-                if (parsed.equity.length) {
-                    HOLDINGS_EQUITY.length = 0;
-                    parsed.equity.forEach(e => HOLDINGS_EQUITY.push(e));
-                }
-                if (parsed.mf.length) {
-                    HOLDINGS_MF.length = 0;
-                    parsed.mf.forEach(m => {
-                        HOLDINGS_MF.push({
-                            name: m.name, units: m.qty, avgNav: m.avgCost, curNav: m.ltp,
-                            invested: m.invested, curVal: m.curVal, pnl: m.pnl, chgPct: m.chgPct
-                        });
-                    });
-                }
-
+                const h = {
+                    bonds: parsed.bond.map(b => enrichBond(b)),
+                    gold: parsed.gold,
+                    equity: parsed.equity,
+                    mf: parsed.mf.map(m => ({ name: m.name, units: m.qty, avgNav: m.avgCost, curNav: m.ltp,
+                                              invested: m.invested, curVal: m.curVal, pnl: m.pnl, chgPct: m.chgPct })),
+                    asOf: new Date().toISOString().slice(0, 10),
+                    file: file.name
+                };
+                saveMemberHoldings(target, h);
+                if (currentUser === target) { activateHoldings(target); renderUpcomingPayouts(); }
                 renderHoldings();
                 const counts = [
                     parsed.bond.length && `${parsed.bond.length} bonds`,
@@ -5444,7 +5549,7 @@ function uploadHoldings(event) {
                     parsed.equity.length && `${parsed.equity.length} equity/ETFs`,
                     parsed.mf.length && `${parsed.mf.length} mutual funds`
                 ].filter(Boolean).join(', ');
-                showToast(`Holdings updated: ${counts}`, 'success', 'Upload Complete');
+                showToast(`${target}: ${counts || 'no rows found'}`, 'success', 'Holdings Updated');
             } catch(err) {
                 console.error('Holdings upload error:', err);
                 showToast('Error parsing file: ' + err.message, 'error');
@@ -5455,6 +5560,19 @@ function uploadHoldings(event) {
 }
 
 function renderHoldings() {
+    if (activeHoldingsOwner !== currentUser) activateHoldings(currentUser);
+    const _fv = isFamilyView();
+    const _t = document.getElementById('holdingsTitle');
+    if (_t) _t.textContent = 'Portfolio Holdings — ' + (_fv ? 'Family (all members)' : currentUser);
+    const _hf = document.getElementById('holdingsFile');
+    if (_hf) _hf.parentElement.style.display = _fv ? 'none' : 'inline-block';
+    const _mh = _fv ? null : getMemberHoldings(currentUser);
+    const _ao = document.getElementById('holdingsAsOf');
+    if (_ao) _ao.textContent = _mh && _mh.asOf ? 'As of ' + _mh.asOf : '';
+    [['bondsTbody', HOLDINGS_BONDS], ['bondPayoutTbody', HOLDINGS_BONDS], ['goldTbody', HOLDINGS_GOLD], ['equityTbody', HOLDINGS_EQUITY], ['mfTbody', HOLDINGS_MF]].forEach(([id, arr]) => {
+        const sec = document.getElementById(id) && document.getElementById(id).closest('.h-section');
+        if (sec) sec.style.display = arr.length ? '' : 'none';
+    });
     // ── Bonds ──
     const bTbody = document.getElementById('bondsTbody');
     const bFoot  = document.getElementById('bondsFoot');
@@ -5477,7 +5595,7 @@ function renderHoldings() {
         <td><strong>${fINR(bVal)}</strong></td>
         <td class="${pnlClass(bPnl)}"><strong>${pnlSign(bPnl)}${fINR(bPnl)}</strong></td>
         <td></td>
-        <td style="color:#0891b2;font-weight:700">${(HOLDINGS_BONDS.reduce((s,r)=>s+(r.payFreq===4?r.coupon/100*r.invested:r.coupon/100*r.qty*100),0)/bInv*100).toFixed(2)}% wtd avg</td>
+        <td style="color:#0891b2;font-weight:700">${(HOLDINGS_BONDS.reduce((s,r)=>s+(r.payFreq===4?r.coupon/100*r.invested:r.coupon/100*r.qty*100),0)/(bInv||1)*100).toFixed(2)}% wtd avg</td>
         <td style="color:#0891b2;font-weight:700">${fINR2(HOLDINGS_BONDS.reduce((s,r)=>s+(r.payFreq===4?r.coupon/100*r.invested:r.coupon/100*r.qty*100)/12,0))}/mo</td>
         <td style="color:#059669;font-weight:700">${fINR2(HOLDINGS_BONDS.reduce((s,r)=>{const freq=r.payFreq||2;const annual=freq===4?r.coupon/100*r.invested:r.coupon/100*r.qty*100;return s+annual/freq;},0))}</td>
         <td></td>`;
@@ -5530,7 +5648,7 @@ function renderHoldings() {
         r => `<td class="${pnlClass(r.chgPct)}">${pnlSign(r.chgPct)}${r.chgPct.toFixed(2)}%</td>`,
     ]);
     const gInv=sumField(HOLDINGS_GOLD,'invested'),gVal=sumField(HOLDINGS_GOLD,'curVal'),gPnl=sumField(HOLDINGS_GOLD,'pnl');
-    gFoot.innerHTML=`<td><strong>TOTAL</strong></td><td></td><td></td><td></td><td><strong>${fINR(gInv)}</strong></td><td><strong>${fINR(gVal)}</strong></td><td class="${pnlClass(gPnl)}"><strong>${pnlSign(gPnl)}${fINR(gPnl)}</strong></td><td class="${pnlClass(gPnl)}">${pnlSign(gPnl)}${((gPnl/gInv)*100).toFixed(2)}%</td>`;
+    gFoot.innerHTML=`<td><strong>TOTAL</strong></td><td></td><td></td><td></td><td><strong>${fINR(gInv)}</strong></td><td><strong>${fINR(gVal)}</strong></td><td class="${pnlClass(gPnl)}"><strong>${pnlSign(gPnl)}${fINR(gPnl)}</strong></td><td class="${pnlClass(gPnl)}">${pnlSign(gPnl)}${((gPnl/(gInv||1))*100).toFixed(2)}%</td>`;
     document.getElementById('goldBadge').textContent = HOLDINGS_GOLD.length + ' ETFs · ' + fINR(gVal);
 
     // ── Equity ──
@@ -5546,7 +5664,7 @@ function renderHoldings() {
         r => `<td class="${pnlClass(r.chgPct)}">${pnlSign(r.chgPct)}${r.chgPct.toFixed(2)}%</td>`,
     ]);
     const eInv=sumField(HOLDINGS_EQUITY,'invested'),eVal=sumField(HOLDINGS_EQUITY,'curVal'),ePnl=sumField(HOLDINGS_EQUITY,'pnl');
-    eFoot.innerHTML=`<td><strong>TOTAL</strong></td><td></td><td></td><td></td><td><strong>${fINR(eInv)}</strong></td><td><strong>${fINR(eVal)}</strong></td><td class="${pnlClass(ePnl)}"><strong>${pnlSign(ePnl)}${fINR(ePnl)}</strong></td><td class="${pnlClass(ePnl)}">${pnlSign(ePnl)}${((ePnl/eInv)*100).toFixed(2)}%</td>`;
+    eFoot.innerHTML=`<td><strong>TOTAL</strong></td><td></td><td></td><td></td><td><strong>${fINR(eInv)}</strong></td><td><strong>${fINR(eVal)}</strong></td><td class="${pnlClass(ePnl)}"><strong>${pnlSign(ePnl)}${fINR(ePnl)}</strong></td><td class="${pnlClass(ePnl)}">${pnlSign(ePnl)}${((ePnl/(eInv||1))*100).toFixed(2)}%</td>`;
     document.getElementById('equityBadge').textContent = HOLDINGS_EQUITY.length + ' stocks/ETFs · ' + fINR(eVal);
 
     // ── Mutual Funds ──
@@ -5562,7 +5680,7 @@ function renderHoldings() {
         r => `<td class="${pnlClass(r.chgPct)}">${pnlSign(r.chgPct)}${r.chgPct.toFixed(2)}%</td>`,
     ]);
     const mInv=sumField(HOLDINGS_MF,'invested'),mVal=sumField(HOLDINGS_MF,'curVal'),mPnl=sumField(HOLDINGS_MF,'pnl');
-    mFoot.innerHTML=`<td><strong>TOTAL</strong></td><td></td><td></td><td></td><td><strong>${fINR(mInv)}</strong></td><td><strong>${fINR(mVal)}</strong></td><td class="${pnlClass(mPnl)}"><strong>${pnlSign(mPnl)}${fINR(mPnl)}</strong></td><td class="${pnlClass(mPnl)}">${pnlSign(mPnl)}${((mPnl/mInv)*100).toFixed(2)}%</td>`;
+    mFoot.innerHTML=`<td><strong>TOTAL</strong></td><td></td><td></td><td></td><td><strong>${fINR(mInv)}</strong></td><td><strong>${fINR(mVal)}</strong></td><td class="${pnlClass(mPnl)}"><strong>${pnlSign(mPnl)}${fINR(mPnl)}</strong></td><td class="${pnlClass(mPnl)}">${pnlSign(mPnl)}${((mPnl/(mInv||1))*100).toFixed(2)}%</td>`;
     document.getElementById('mfBadge').textContent = HOLDINGS_MF.length + ' funds · ' + fINR(mVal);
 
     // ── Summary strip ──
@@ -5572,11 +5690,11 @@ function renderHoldings() {
     const monthlyBondInt = HOLDINGS_BONDS.reduce((s,r)=>s+(r.payFreq===4?r.coupon/100*r.invested:r.coupon/100*r.qty*100)/12,0);
     const pct = v => totalInv > 0 ? (v/totalInv*100).toFixed(1)+'%' : '—';
     document.getElementById('holdingsSummary').innerHTML = `
-        <div class="h-stat bonds"><div class="hs-label">Bonds</div><div class="hs-val">${fINR(bVal)} <span style="font-size:13px;font-weight:600;color:#64748b">${pct(bInv)}</span></div><div class="hs-sub ${pnlClass(bPnl)}">${pnlSign(bPnl)}${fINR(bPnl)} P&amp;L</div></div>
-        <div class="h-stat gold"><div class="hs-label">Gold &amp; Silver</div><div class="hs-val">${fINR(gVal)} <span style="font-size:13px;font-weight:600;color:#64748b">${pct(gInv)}</span></div><div class="hs-sub ${pnlClass(gPnl)}">${pnlSign(gPnl)}${fINR(gPnl)} P&amp;L</div></div>
-        <div class="h-stat equity"><div class="hs-label">Equity</div><div class="hs-val">${fINR(eVal)} <span style="font-size:13px;font-weight:600;color:#64748b">${pct(eInv)}</span></div><div class="hs-sub ${pnlClass(ePnl)}">${pnlSign(ePnl)}${fINR(ePnl)} P&amp;L</div></div>
-        <div class="h-stat mf"><div class="hs-label">Mutual Funds</div><div class="hs-val">${fINR(mVal)} <span style="font-size:13px;font-weight:600;color:#64748b">${pct(mInv)}</span></div><div class="hs-sub ${pnlClass(mPnl)}">${pnlSign(mPnl)}${fINR(mPnl)} P&amp;L</div></div>
-        <div class="h-stat" style="border-left-color:#0891b2"><div class="hs-label">Monthly Bond Interest</div><div class="hs-val" style="color:#0891b2">${fINR2(monthlyBondInt)}</div><div class="hs-sub" style="color:#0891b2">Semi-annual payouts</div></div>
+        <div class="h-stat bonds"${bInv?"":" style=\"display:none\""}><div class="hs-label">Bonds</div><div class="hs-val">${fINR(bVal)} <span style="font-size:13px;font-weight:600;color:#64748b">${pct(bInv)}</span></div><div class="hs-sub ${pnlClass(bPnl)}">${pnlSign(bPnl)}${fINR(bPnl)} P&amp;L</div></div>
+        <div class="h-stat gold"${gInv?"":" style=\"display:none\""}><div class="hs-label">Gold &amp; Silver</div><div class="hs-val">${fINR(gVal)} <span style="font-size:13px;font-weight:600;color:#64748b">${pct(gInv)}</span></div><div class="hs-sub ${pnlClass(gPnl)}">${pnlSign(gPnl)}${fINR(gPnl)} P&amp;L</div></div>
+        <div class="h-stat equity"${eInv?"":" style=\"display:none\""}><div class="hs-label">Equity</div><div class="hs-val">${fINR(eVal)} <span style="font-size:13px;font-weight:600;color:#64748b">${pct(eInv)}</span></div><div class="hs-sub ${pnlClass(ePnl)}">${pnlSign(ePnl)}${fINR(ePnl)} P&amp;L</div></div>
+        <div class="h-stat mf"${mInv?"":" style=\"display:none\""}><div class="hs-label">Mutual Funds</div><div class="hs-val">${fINR(mVal)} <span style="font-size:13px;font-weight:600;color:#64748b">${pct(mInv)}</span></div><div class="hs-sub ${pnlClass(mPnl)}">${pnlSign(mPnl)}${fINR(mPnl)} P&amp;L</div></div>
+        <div class="h-stat" style="border-left-color:#0891b2${monthlyBondInt?"":";display:none"}"><div class="hs-label">Monthly Bond Interest</div><div class="hs-val" style="color:#0891b2">${fINR2(monthlyBondInt)}</div><div class="hs-sub" style="color:#0891b2">${fINR2(monthlyBondInt*12)} / year</div></div>
         <div class="h-stat total"><div class="hs-label">Total Portfolio</div><div class="hs-val">${fINR(totalVal)} <span style="font-size:13px;font-weight:600;color:#64748b">100%</span></div><div class="hs-sub ${pnlClass(totalPnl)}">${pnlSign(totalPnl)}${fINR(totalPnl)} overall P&amp;L</div></div>
     `;
 }
@@ -6433,33 +6551,41 @@ async function sendAiMessage() {
 function renderUpcomingPayouts() {
     const strip = document.getElementById('upcomingPayoutsStrip');
     if (!strip) return;
-    if (currentUser !== 'Ajit Gautam') { strip.innerHTML = ''; return; }
-    const now = new Date();
-    const curYear = now.getFullYear();
-    // Build all payout events for current + next year, pick next 3 from today
+    if (!currentUser || isFamilyView()) { strip.innerHTML = ''; return; }
+    if (activeHoldingsOwner !== currentUser) activateHoldings(currentUser);
+    const now = new Date(); now.setHours(0, 0, 0, 0);
+    const MS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    const ps = portfolioSummary();
+    const upBtn = `<button class="po-btn" onclick="document.getElementById('holdingsFileUv').click()" title="Upload Zerodha holdings CSV/XLSX for ${currentUser}">⬆ Upload</button>`;
+    if (!ps.count) {
+        strip.innerHTML = `<span class="po-label">Portfolio</span><span class="po-empty">No holdings linked to ${currentUser} yet.</span>${upBtn}`;
+        return;
+    }
+    const pf = `<span class="po-label">Portfolio</span>
+        <span class="po-chip po-pf" title="Invested ${fINR(ps.invested)}"><span>Value <b>${fINR(ps.curVal)}</b></span>
+        <span class="${ps.pnl >= 0 ? 'positive' : 'negative'}" style="font-weight:700">${ps.pnl >= 0 ? '+' : ''}${fINR(ps.pnl)}</span></span>
+        ${ps.annualInt ? `<span class="po-chip po-pf" title="Annual interest ${fINR2(ps.annualInt)}"><span>Interest</span><b class="po-amt">${fINR2(ps.monthlyInt)}/mo</b></span>` : ''}`;
+    // Build payout events over the next ~13 months, pick next 3
     const events = [];
     HOLDINGS_BONDS.forEach(r => {
+        if (!r.coupon || !r.payMonths || !r.payMonths.length) return;
         const freq = r.payFreq || 2;
-        const annual = freq === 4 ? r.coupon/100*r.invested : r.coupon/100*r.qty*100;
-        const perPayout = annual / freq;
+        const perPayout = bondAnnual(r) / freq;
         const day = r.payDay || 1;
-        [curYear, curYear+1].forEach(yr => {
-            r.payMonths.forEach(m => {
-                const dt = new Date(yr, m-1, day);
-                if (dt >= now) events.push({ dt, name: r.name, perPayout, month: m, day });
-            });
-        });
+        [now.getFullYear(), now.getFullYear() + 1].forEach(yr => r.payMonths.forEach(m => {
+            const dt = new Date(yr, m - 1, day);
+            if (dt >= now) events.push({ dt, name: r.name.replace(/-(GS|GB|IV)$/, ''), perPayout, month: m, day });
+        }));
     });
-    events.sort((a,b) => a.dt - b.dt);
+    events.sort((a, b) => a.dt - b.dt);
     const next3 = events.slice(0, 3);
-    const FULL_MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
-    const MS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-    if (!next3.length) { strip.innerHTML = ''; return; }
-    strip.innerHTML = '<span class="po-label">Upcoming payouts</span>' + next3.map((e, i) => {
-        const days = Math.ceil((e.dt - now) / 86400000);
+    const chips = next3.length ? '<span class="po-sep"></span><span class="po-label">Next payouts</span>' + next3.map((e, i) => {
+        const days = Math.round((e.dt - now) / 86400000);
         const dl = days <= 0 ? 'today' : days === 1 ? 'tomorrow' : `in ${days}d`;
         return `<span class="po-chip${i === 0 ? ' next' : ''}" title="${e.name}"><span class="po-date">${String(e.day).padStart(2,'0')} ${MS[e.month-1]} ${String(e.dt.getFullYear()).slice(2)}</span><span class="po-name">${e.name}</span><span class="po-amt">${fINR2(e.perPayout)}</span><span class="po-days">${dl}</span></span>`;
-    }).join('');
+    }).join('') : '';
+    strip.innerHTML = pf + chips + '<span class="po-sep"></span>' + upBtn +
+        `<button class="po-btn" onclick="showPage('holdings')">Holdings →</button>`;
 }
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -6470,6 +6596,7 @@ document.addEventListener('DOMContentLoaded', () => {
     guardFormInputs();
     initScrollProgress();
     renderUpcomingPayouts();
+    loadMemberHoldingsCloud();
     FORM_FIELDS.forEach(id => {
         const el = document.getElementById(id);
         if (el) {
