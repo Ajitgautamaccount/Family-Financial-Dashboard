@@ -1756,16 +1756,6 @@
     <div class="ps-title">Gautam Family Financial Dashboard</div>
     <div class="ps-subtitle">Select your profile to continue</div>
     <div class="ps-cards" id="psCards"></div>
-    <div id="psPasswordStep">
-        <button class="ps-back" onclick="psShowCards()">&#8592; Back to profiles</button>
-        <div id="psSelectedName"></div>
-        <p style="font-size:12px;color:rgba(255,255,255,0.45);margin-bottom:16px;text-align:center">Enter your password to access this profile</p>
-        <input type="password" id="psPwdInput" placeholder="Password" onkeydown="if(event.key==='Enter')psVerify()">
-        <div id="psPwdError">Incorrect password. Please try again.</div>
-        <button id="psUnlockBtn" onclick="psVerify()">
-            <svg class="icon" aria-hidden="true"><use href="#icon-unlock"/></svg> Unlock Profile
-        </button>
-    </div>
 </div>
 
 <!-- ── PASSWORD MODAL ── -->
@@ -1994,7 +1984,7 @@
     <!-- ── INDIVIDUAL YEARLY SUMMARY ── -->
     <div class="section-heading">
         <div class="sh-icon"><svg class="icon icon-lg" aria-hidden="true"><use href="#icon-calendar"/></svg></div>
-        <h2>Individual Yearly Performance</h2>
+        <h2>Individual Financial Year Performance (Apr–Mar)</h2>
         <div class="sh-line"></div>
     </div>
     <div class="table-wrap">
@@ -2003,13 +1993,13 @@
                 <thead>
                     <tr>
                         <th>User</th>
-                        <th>Year</th>
+                        <th>FY</th>
                         <th>Total Return</th>
                         <th>Equity + F&O</th>
                         <th>Commodity</th>
                         <th>Bond Interest</th>
                         <th>Avg Capital</th>
-                        <th>Annual Return %</th>
+                        <th>FY Return %</th>
                         <th>Group</th>
                     </tr>
                 </thead>
@@ -2043,7 +2033,7 @@
             <div style="overflow-x:auto;margin-top:8px">
                 <table class="family-year-table" id="fam1Table">
                     <thead><tr>
-                        <th>Year</th>
+                        <th>FY</th>
                         <th>Ajit Return</th>
                         <th>Meenu Return</th>
                         <th>Combined Return</th>
@@ -2075,7 +2065,7 @@
             <div style="overflow-x:auto;margin-top:8px">
                 <table class="family-year-table" id="fam2Table">
                     <thead><tr>
-                        <th>Year</th>
+                        <th>FY</th>
                         <th>Prem Return</th>
                         <th>Ganga Return</th>
                         <th>Combined Return</th>
@@ -2121,7 +2111,7 @@
                 <table class="family-year-table" id="gautamFamilyTable">
                     <thead>
                         <tr>
-                            <th style="text-align:left;min-width:60px">Year</th>
+                            <th style="text-align:left;min-width:80px">FY</th>
                             <th>Ajit Return</th>
                             <th>Meenu Return</th>
                             <th>Prem Return</th>
@@ -2156,7 +2146,7 @@
     <!-- ── OVERALL SUMMARY ── -->
     <div class="section-heading">
         <div class="sh-icon"><svg class="icon icon-lg" aria-hidden="true"><use href="#icon-globe"/></svg></div>
-        <h2>Overall Yearly Performance (All Users)</h2>
+        <h2>Overall Financial Year Performance — All Users (Apr–Mar)</h2>
         <div class="sh-line"></div>
     </div>
     <div id="overallYearlySummary" class="cards-grid"></div>
@@ -2981,9 +2971,12 @@ function updateHeroSummary() {
     const curReturn = curMonthEntry ? (curMonthEntry.monthlyReturn || 0) : 0;
     const targetPct = targetVal > 0 ? ((curReturn / targetVal) * 100).toFixed(0) : 0;
     const targetMet = curReturn >= targetVal;
+    const curFY = getFinancialYear(curMonthKey);
+    const fyReturn = currentFinancialData.filter(d => getFinancialYear(d.month) === curFY).reduce((s, i) => s + (i.monthlyReturn || 0), 0);
     document.getElementById('heroLiveStats').innerHTML = `
         <div class="hero-stat"><div class="label">Total return</div><div class="value">${fcPlain(totalReturn)}</div>
-            <div class="stat-sub" style="margin-top:8px">Equity: ${fcPlain(totalEquity)} &nbsp; | &nbsp; F&amp;O: ${fcPlain(totalFO)} &nbsp; | &nbsp; Bond: ${fcPlain(totalBond)} &nbsp; | &nbsp; Commodity: ${fcPlain(totalCommodity)}</div>
+            <div class="stat-sub" style="margin-top:8px">FY ${curFY} (Apr–Mar) to date: <strong>${fcPlain(fyReturn)}</strong></div>
+            <div class="stat-sub" style="margin-top:4px">Equity: ${fcPlain(totalEquity)} &nbsp; | &nbsp; F&amp;O: ${fcPlain(totalFO)} &nbsp; | &nbsp; Bond: ${fcPlain(totalBond)} &nbsp; | &nbsp; Commodity: ${fcPlain(totalCommodity)}</div>
         </div>
         <div class="hero-stat" style="border-left:3px solid ${targetMet ? 'var(--emerald)' : 'var(--gold)'}">
             <div class="label">${curMonthLabel} Minimum Target (1.5%)</div>
@@ -3430,8 +3423,20 @@ function setupRealtimeSync() {
         }
         let changed = false;
         snapshot.docChanges().forEach(change => {
-            if (change.type === 'removed') return;
             const key = change.doc.id;
+            if (change.type === 'removed') {
+                // Profile deleted on another device — drop it here too so it is never re-saved
+                if (allUserData[key]) {
+                    delete allUserData[key];
+                    saveToLocalCache();
+                    rebuildRadios();
+                    if (key === currentUser) {
+                        const remaining = Object.keys(allUserData).sort();
+                        if (remaining.length) switchUser(remaining[0]);
+                    }
+                }
+                return;
+            }
             const newEntries = change.doc.data().entries || [];
             allUserData[key] = newEntries;
             if (key === currentUser) {
@@ -3611,7 +3616,6 @@ function fp(v) {
 let _psSelectedUser = '';
 
 function showProfileSelectScreen() {
-    sessionStorage.removeItem('gp_session_user'); // force re-auth when switching profiles
     const screen = document.getElementById('profileSelectScreen');
     const content = document.getElementById('mainContent');
     if (screen) screen.style.display = 'flex';
@@ -3627,7 +3631,7 @@ function _buildPsCards() {
     if (!wrap) return;
     wrap.innerHTML = '';
     const familyLabel = { 1: 'Family 1', 2: 'Family 2' };
-    Object.keys(PROFILE_PASSWORDS).forEach(name => {
+    (Object.keys(allUserData).length ? Object.keys(allUserData) : DEFAULT_PROFILES).forEach(name => {
         const fam = getFamilyForUser(name);
         const initials = name.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
         const card = document.createElement('button');
@@ -3645,23 +3649,11 @@ function _buildPsCards() {
 
 function psSelectProfile(name) {
     _psSelectedUser = name;
-    if (DEVICE_TRUSTED) {
-        _psUnlockProfile(name);
-        return;
-    }
-    document.getElementById('psCards').style.display = 'none';
-    const step = document.getElementById('psPasswordStep');
-    step.style.display = 'flex';
-    document.getElementById('psSelectedName').textContent = name;
-    document.getElementById('psPwdInput').value = '';
-    document.getElementById('psPwdError').style.display = 'none';
-    setTimeout(() => document.getElementById('psPwdInput').focus(), 80);
+    _psUnlockProfile(name);   // no per-profile password
 }
 
 function psShowCards() {
     document.getElementById('psCards').style.display = 'flex';
-    const step = document.getElementById('psPasswordStep');
-    step.style.display = 'none';
     _psSelectedUser = '';
 }
 
@@ -3670,7 +3662,7 @@ function _psUnlockProfile(name) {
     document.getElementById('profileSelectScreen').style.display = 'none';
     currentUser = name;
     profileUnlocked = true;
-    editUnlocked = DEVICE_TRUSTED;
+    editUnlocked = DEVICE_TRUSTED || editUnlocked;
     currentFinancialData = allUserData[currentUser] || [];
     document.getElementById('tableTitle').textContent = `${currentUser} — Monthly Data`;
     document.getElementById('chartsTitle').textContent = `${currentUser} — Monthly Performance`;
@@ -3689,18 +3681,6 @@ function _psUnlockProfile(name) {
     document.getElementById('aiChatFab').style.display = '';
     updateAll();
     showToast('Welcome, ' + currentUser + '!', 'success');
-}
-
-function psVerify() {
-    const val = document.getElementById('psPwdInput').value;
-    const expected = PROFILE_PASSWORDS[_psSelectedUser] || '';
-    if (val === expected) {
-        _psUnlockProfile(_psSelectedUser);
-    } else {
-        document.getElementById('psPwdError').style.display = 'block';
-        document.getElementById('psPwdInput').value = '';
-        document.getElementById('psPwdInput').focus();
-    }
 }
 
 // ── User Management ──
@@ -3822,9 +3802,8 @@ function rebuildRadios() {
 
 function switchUser(username) {
     saveUserData();
-    profileUnlocked = DEVICE_TRUSTED;
-    editUnlocked = DEVICE_TRUSTED;
-    pendingEditCallback = null;
+    profileUnlocked = true;
+    pendingEditCallback = null;   // master-password edit unlock stays valid across profiles
 
     const container = document.querySelector('.container');
     if (container) container.classList.add('switching');
@@ -3844,20 +3823,11 @@ function switchUser(username) {
         initMonthYearDropdowns();
         collapseTableSection();
         sessionStorage.setItem('gp_session_user', username);
-        if (DEVICE_TRUSTED) {
-            document.getElementById('mainContent').style.display = '';
-            document.getElementById('pageNav').style.display = '';
-            document.getElementById('aiChatFab').style.display = '';
-            if (container) container.classList.remove('switching');
-            updateAll();
-        } else {
-            const content = document.getElementById('mainContent');
-            if (content) content.style.display = 'none';
-            const nav2 = document.getElementById('pageNav'); if (nav2) nav2.style.display = 'none';
-            document.getElementById('aiChatFab').style.display = 'none';
-            if (container) container.classList.remove('switching');
-            _showPwdModal('profile');
-        }
+        document.getElementById('mainContent').style.display = '';
+        document.getElementById('pageNav').style.display = '';
+        document.getElementById('aiChatFab').style.display = '';
+        if (container) container.classList.remove('switching');
+        updateAll();
     }, 160);
 }
 
@@ -3882,6 +3852,8 @@ function deleteUser() {
         if (Object.keys(allUserData).length <= 1) { showToast('Cannot delete the last user.', 'error'); return; }
         showConfirmToast(`Delete "${del}" and all their data? This cannot be undone.`, () => {
             delete allUserData[del];
+            db.collection(FS_COLLECTION).doc(del).delete()
+                .catch(e => console.error('Firestore delete failed for', del, e));   // remove from database completely
             rebuildRadios();
             const remaining = Object.keys(allUserData).sort();
             switchUser(remaining[0]);
@@ -4263,7 +4235,7 @@ function updateCumulativeUserChart() {
 function calcYearlyForUser(userData) {
     const y = {};
     userData.forEach(e => {
-        const yr = '20'+e.month.split('-')[1];
+        const yr = 'FY ' + getFinancialYear(e.month);   // Indian Financial Year: Apr–Mar
         if (!y[yr]) y[yr] = { equity:0, fo:0, commodity:0, bonds:0, total:0, capSum:0, count:0, deposits:0 };
         y[yr].equity += e.equityReturn||0;
         y[yr].fo += e.foReturn||0;
@@ -4278,11 +4250,25 @@ function calcYearlyForUser(userData) {
         const d = y[yr];
         const avg = d.count ? d.capSum/d.count : 0;
         d.avgCapital = avg;
-        // Annualise: multiply by 12/count so partial years are comparable to full years.
-        // For a complete 12-month year 12/12 = 1 (no change).
-        d.annualPct = avg > 0 ? (d.total / avg) * (12 / d.count) * 100 : 0;
+        // Actual return on average capital for the months covered in this FY (Apr–Mar).
+        // No 12/months scaling: a 3-month first FY (e.g. Jan–Mar) must not be multiplied ×4.
+        d.annualPct = avg > 0 ? (d.total / avg) * 100 : 0;
+        d.annualisedPct = d.count ? d.annualPct * 12 / d.count : 0;   // info only (tooltip)
+        d.partial = d.count < 12;
     }
     return y;
+}
+
+// "FY 2023-24" + a "3 mo · partial" tag when the FY has fewer than 12 months of data
+function fyCell(yr, months) {
+    if (!months || months >= 12) return yr;
+    return `${yr} <span style="font-size:10.5px;color:var(--text-muted);font-weight:400;white-space:nowrap">(${months} mo · partial)</span>`;
+}
+// Average of FY returns using complete FYs only; falls back to all FYs when none is complete
+function avgFullFY(list) {   // list: [{pct, months}]
+    const full = list.filter(x => x.months >= 12);
+    const use = full.length ? full : list;
+    return use.length ? use.reduce((a, x) => a + x.pct, 0) / use.length : 0;
 }
 
 function displayAllUsersYearlySummaries() {
@@ -4296,13 +4282,13 @@ function displayAllUsersYearlySummaries() {
 
         const groupRow = document.createElement('tr');
         groupRow.className = 'group-row';
-        groupRow.innerHTML = `<td colspan="9">${username} — ${familyLabel} (${years.length} year${years.length !== 1 ? 's' : ''})</td>`;
+        groupRow.innerHTML = `<td colspan="9">${username} — ${familyLabel} (${years.length} financial year${years.length !== 1 ? 's' : ''} · Apr–Mar)</td>`;
         container.appendChild(groupRow);
 
         if (!years.length) {
             const emptyRow = document.createElement('tr');
             emptyRow.className = 'year-row';
-            emptyRow.innerHTML = `<td colspan="9" style="color:var(--text-muted);font-style:italic;padding:14px 16px">No yearly performance data available yet.</td>`;
+            emptyRow.innerHTML = `<td colspan="9" style="color:var(--text-muted);font-style:italic;padding:14px 16px">No financial year data available yet.</td>`;
             container.appendChild(emptyRow);
             return;
         }
@@ -4313,13 +4299,13 @@ function displayAllUsersYearlySummaries() {
             row.className = 'year-row';
             row.innerHTML = `
                 <td></td>
-                <td>${yr}</td>
+                <td>${fyCell(yr, d.count)}</td>
                 <td><span class="${d.total>=0?'pos':'neg'}">${fcPlain(d.total)}</span></td>
                 <td>${fcPlain(d.equity + d.fo)}</td>
                 <td><span class="${d.commodity>=0?'pos':'neg'}">${fcPlain(d.commodity || 0)}</span></td>
                 <td class="pos">${fcPlain(d.bonds)}</td>
                 <td>${fcPlain(d.avgCapital)}</td>
-                <td><span class="${d.annualPct>=0?'pos':'neg'}">${d.annualPct.toFixed(2)}%</span></td>
+                <td><span class="${d.annualPct>=0?'pos':'neg'}"${d.partial ? ` title="Actual return for ${d.count} months. Annualised equivalent: ${d.annualisedPct.toFixed(2)}%"` : ''}>${d.annualPct.toFixed(2)}%</span></td>
                 <td>${familyLabel}</td>
             `;
             container.appendChild(row);
@@ -4343,6 +4329,7 @@ function updateFamilySection(famNum, members, statsId, tableId, m1TotalId, m2Tot
     // Combined totals
     const allYears = [...new Set([...Object.keys(m1Yearly), ...Object.keys(m2Yearly)])].sort();
     let totM1 = 0, totM2 = 0, totCombined = 0, totalCap = 0, pctSum = 0, pctCount = 0;
+    const fyPcts = [];
 
     const tbody = document.querySelector(`#${tableId} tbody`);
     tbody.innerHTML = '';
@@ -4352,14 +4339,15 @@ function updateFamilySection(famNum, members, statsId, tableId, m1TotalId, m2Tot
         const d2 = m2Yearly[yr] || { total: 0, avgCapital: 0, annualPct: 0, count: 0 };
         const combined = d1.total + d2.total;
         const avgCap = (d1.avgCapital + d2.avgCapital);
-        // Annualise: use max months reported by either member so partial years are comparable
+        // Actual return for the months covered (no annualising of partial FYs)
         const monthsReported = Math.max(d1.count, d2.count, 1);
-        const avgPct = avgCap > 0 ? (combined / avgCap) * (12 / monthsReported) * 100 : 0;
+        const avgPct = avgCap > 0 ? (combined / avgCap) * 100 : 0;
         totM1 += d1.total; totM2 += d2.total; totCombined += combined;
         totalCap += avgCap; pctSum += avgPct; pctCount++;
+        fyPcts.push({ pct: avgPct, months: monthsReported });
         const tr = document.createElement('tr');
         tr.innerHTML = `
-            <td><strong>${yr}</strong></td>
+            <td><strong>${fyCell(yr, monthsReported)}</strong></td>
             <td>${d1.count > 0 ? `<span class="${d1.total>=0?'pos':'neg'}">${fcPlain(d1.total)}</span>` : '<span style="color:var(--text-muted)">No data</span>'}</td>
             <td>${d2.count > 0 ? `<span class="${d2.total>=0?'pos':'neg'}">${fcPlain(d2.total)}</span>` : '<span style="color:var(--text-muted)">No data yet</span>'}</td>
             <td><span class="${combined>=0?'pos':'neg'}" style="font-weight:700">${fcPlain(combined)}</span></td>
@@ -4373,16 +4361,17 @@ function updateFamilySection(famNum, members, statsId, tableId, m1TotalId, m2Tot
     document.getElementById(m1TotalId).innerHTML = `<span class="${totM1>=0?'pos':'neg'}">${fcPlain(totM1)}</span>`;
     document.getElementById(m2TotalId).innerHTML = `<span class="${totM2>=0?'pos':'neg'}">${fcPlain(totM2)}</span>`;
     document.getElementById(combinedId).innerHTML = `<span class="${totCombined>=0?'pos':'neg'}" style="font-weight:700">${fcPlain(totCombined)}</span>`;
-    document.getElementById(avgPctId).innerHTML = `<span class="${(pctSum/Math.max(pctCount,1))>=0?'pos':'neg'}">${(pctSum/Math.max(pctCount,1)).toFixed(2)}%</span>`;
+    const famAvgPct = avgFullFY(fyPcts);
+    document.getElementById(avgPctId).innerHTML = `<span class="${famAvgPct>=0?'pos':'neg'}">${famAvgPct.toFixed(2)}%</span>`;
 
     // Stats cards
     const totalMembers = (m1Data.length > 0 ? 1 : 0) + (m2Data.length > 0 ? 1 : 0);
-    const avgMonthlyPct = pctCount ? pctSum/pctCount : 0;
+    const avgMonthlyPct = famAvgPct;   // average over complete FYs
     document.getElementById(statsId).innerHTML = `
         <div class="fam-stat"><div class="fs-label">Combined Return</div><div class="fs-val ${valClass} ${totCombined>=0?'':''}" style="color:${totCombined>=0?'var(--emerald)':'var(--crimson)'}">${fcPlain(totCombined)}</div></div>
         <div class="fam-stat"><div class="fs-label">${shortNames[0]} Total</div><div class="fs-val" style="color:${totM1>=0?'var(--emerald)':'var(--crimson)'}">${m1Data.length?fcPlain(totM1):'—'}</div></div>
         <div class="fam-stat"><div class="fs-label">${shortNames[1]} Total</div><div class="fs-val" style="color:${totM2>=0?'var(--emerald)':'var(--crimson)'}">${m2Data.length?fcPlain(totM2):'No data yet'}</div></div>
-        <div class="fam-stat"><div class="fs-label">Avg Annual %</div><div class="fs-val" style="color:${avgMonthlyPct>=0?'var(--emerald)':'var(--crimson)'}">${avgMonthlyPct.toFixed(2)}%</div></div>
+        <div class="fam-stat"><div class="fs-label">Avg FY Return %</div><div class="fs-val" style="color:${avgMonthlyPct>=0?'var(--emerald)':'var(--crimson)'}">${avgMonthlyPct.toFixed(2)}%</div></div>
         <div class="fam-stat"><div class="fs-label">Active Members</div><div class="fs-val ${valClass}">${totalMembers}/2</div></div>
         <div class="fam-stat"><div class="fs-label">Total Months</div><div class="fs-val">${m1Data.length + m2Data.length}</div></div>
     `;
@@ -4395,17 +4384,20 @@ function calcOverallYearly() {
     Object.values(allUserData).forEach(ud => {
         const y = calcYearlyForUser(ud);
         for (const yr in y) {
-            if (!oy[yr]) { oy[yr] = { total:0, capSum:0, deposits:0, pctSum:0, count:0 }; usersPerYear[yr] = 0; }
+            if (!oy[yr]) { oy[yr] = { total:0, capSum:0, deposits:0, pctSum:0, count:0, familyCap:0 }; usersPerYear[yr] = 0; }
+            oy[yr].familyCap += y[yr].avgCapital;   // family capital = sum of each member's average capital
             oy[yr].total += y[yr].total;
             oy[yr].capSum += y[yr].capSum;
             oy[yr].deposits += y[yr].deposits;
-            if (y[yr].count > 0) { oy[yr].pctSum += y[yr].annualPct; usersPerYear[yr]++; oy[yr].count += y[yr].count; }
+            if (y[yr].count > 0) { oy[yr].pctSum += y[yr].annualPct; usersPerYear[yr]++; oy[yr].count += y[yr].count; oy[yr].maxMonths = Math.max(oy[yr].maxMonths || 0, y[yr].count); }
         }
     });
     for (const yr in oy) {
         const u = usersPerYear[yr] || 1;
-        oy[yr].avgPct = oy[yr].pctSum / u;
-        oy[yr].avgCapital = oy[yr].count ? oy[yr].capSum / oy[yr].count : 0;
+        // Capital-weighted family return: total return ÷ combined average capital.
+        // (A plain average of members' % let a small account outweigh a large one.)
+        oy[yr].avgPct = oy[yr].familyCap > 0 ? (oy[yr].total / oy[yr].familyCap) * 100 : 0;
+        oy[yr].avgCapital = oy[yr].familyCap;
     }
     return oy;
 }
@@ -4421,13 +4413,13 @@ function updateOverallYearlySummary() {
         const isPos = d.total >= 0;
         card.innerHTML = `
             <div class="year-card-header">
-                <h3>${yr}</h3>
+                <h3>${fyCell(yr, d.maxMonths)}</h3>
                 <span class="${isPos?'badge-positive':'badge-negative'} year-badge">${d.avgPct.toFixed(2)}%</span>
             </div>
             <div class="summary-row"><span class="sr-label">Total Return (All)</span><span class="sr-value ${isPos?'pos':'neg'}">${fcPlain(d.total)}</span></div>
             <div class="summary-row"><span class="sr-label">Total Deposits</span><span class="sr-value">${fcPlain(d.deposits)}</span></div>
-            <div class="summary-row"><span class="sr-label">Avg Capital</span><span class="sr-value">${fcPlain(d.avgCapital)}</span></div>
-            <div class="summary-row"><span class="sr-label">Avg Annual %</span><span class="sr-value ${d.avgPct>=0?'pos':'neg'}">${d.avgPct.toFixed(2)}%</span></div>
+            <div class="summary-row"><span class="sr-label">Family Avg Capital</span><span class="sr-value">${fcPlain(d.avgCapital)}</span></div>
+            <div class="summary-row"><span class="sr-label">${d.maxMonths < 12 ? 'Family Return % (' + d.maxMonths + ' mo)' : 'Family FY Return %'}</span><span class="sr-value ${d.avgPct>=0?'pos':'neg'}">${d.avgPct.toFixed(2)}%</span></div>
         `;
         container.appendChild(card);
     });
@@ -4590,6 +4582,7 @@ function updateGautamFamilySection() {
     MEMBERS.forEach(m => { grandTotals[m.key] = 0; });
     let grandCombined = 0, grandCapital = 0, grandDeposits = 0;
     let grandPctSum = 0, grandPctCount = 0;
+    const gfFyPcts = [];
 
     const tbody = document.getElementById('gautamFamilyTbody');
     tbody.innerHTML = '';
@@ -4618,9 +4611,9 @@ function updateGautamFamilySection() {
             if (d.count > maxCount) maxCount = d.count;
         });
 
-        // Annualise: scale by 12/months-reported so partial years compare fairly to full years
-        const monthsFactor = maxCount > 0 ? 12 / maxCount : 1;
-        const pct = capSum > 0 ? (combined / capSum) * monthsFactor * 100 : 0;
+        // Actual return for the months covered (partial FYs are NOT annualised)
+        const pct = capSum > 0 ? (combined / capSum) * 100 : 0;
+        gfFyPcts.push({ pct, months: maxCount });
         grandCombined += combined;
         grandCapital += capSum;
         grandDeposits += depSum;
@@ -4631,7 +4624,7 @@ function updateGautamFamilySection() {
 
         const tr = document.createElement('tr');
         tr.innerHTML = `
-            <td><strong>${yr}</strong></td>
+            <td><strong>${fyCell(yr, maxCount)}</strong></td>
             ${memberVals.map((d, i) => `<td>${memberYearly[MEMBERS[i].key][yr] 
                 ? `<span class="${d.total>=0?'pos':'neg'}">${fcPlain(d.total)}</span>` 
                 : `<span style="color:var(--text-muted);font-size:11px">—</span>`}</td>`).join('')}
@@ -4652,7 +4645,7 @@ function updateGautamFamilySection() {
         const el = document.getElementById(m.kpiId);
         if (el) el.innerHTML = `<span class="${grandTotals[m.key]>=0?'pos':'neg'}">${fcPlain(grandTotals[m.key])}</span>`;
     });
-    const avgPct = grandPctCount ? grandPctSum / grandPctCount : 0;
+    const avgPct = avgFullFY(gfFyPcts);   // average over complete FYs
     const avgCapital = grandPctCount ? grandCapital / grandPctCount : 0;
     document.getElementById('gfCombinedTotal').innerHTML = `<span class="${grandCombined>=0?'pos':'neg'}" style="font-size:14px;font-weight:700">${fcPlain(grandCombined)}</span>`;
     document.getElementById('gfCapitalTotal').innerHTML = fcPlain(avgCapital);
@@ -4667,7 +4660,7 @@ function updateGautamFamilySection() {
         <div class="fam-stat"><div class="fs-label">Meenu Tyagi</div><div class="fs-val" style="color:${grandTotals['Meenu Tyagi']>=0?'var(--emerald)':'var(--crimson)'};font-size:17px">${fcPlain(grandTotals['Meenu Tyagi'])}</div></div>
         <div class="fam-stat"><div class="fs-label">Prem Singh</div><div class="fs-val" style="color:${grandTotals['Prem Singh']>=0?'var(--emerald)':'var(--crimson)'};font-size:17px">${fcPlain(grandTotals['Prem Singh'])}</div></div>
         <div class="fam-stat"><div class="fs-label">Ganga</div><div class="fs-val" style="color:${grandTotals['Ganga']>=0?'var(--emerald)':'var(--crimson)'};font-size:17px">${(allUserData['Ganga']||[]).length?fcPlain(grandTotals['Ganga']):'No data yet'}</div></div>
-        <div class="fam-stat"><div class="fs-label">Avg Annual %</div><div class="fs-val" style="color:${avgPct>=0?'var(--emerald)':'var(--crimson)'}">${avgPct.toFixed(2)}%</div></div>
+        <div class="fam-stat"><div class="fs-label">Avg FY Return %</div><div class="fs-val" style="color:${avgPct>=0?'var(--emerald)':'var(--crimson)'}">${avgPct.toFixed(2)}%</div></div>
         <div class="fam-stat"><div class="fs-label">Avg Capital Deployed</div><div class="fs-val" style="font-size:16px">${fcPlain(avgCapital)}</div></div>
         <div class="fam-stat"><div class="fs-label">Active Members</div><div class="fs-val">${activeMembers} / 4</div></div>
     `;
@@ -4748,15 +4741,17 @@ function dismissToast(toast) {
 }
 
 // ── Password Protection ──
-// Per-profile passwords — viewing requires profile password, editing requires same password
-const PROFILE_PASSWORDS = {
-    'Ajit Gautam':  'Print@111',
-    'Ganga':        'Print@111',
-    'Meenu Tyagi':  'Print@111',
-    'Prem Singh':   'Print@111',
-};
+// Profiles open without any password. ONE master password is needed to add/edit/delete data in ANY profile.
+// Only its SHA-256 hash is stored. To change it, run in the browser console:
+//   crypto.subtle.digest('SHA-256',new TextEncoder().encode('NewPassword')).then(b=>console.log([...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')))
+// and paste the output below.
+const MASTER_PASSWORD_SHA256 = '5fbbf22a8a941c22d1b547b2d450d1643218a00f01230b2e885744c2d5884c42';
+const DEFAULT_PROFILES = ['Ajit Gautam', 'Ganga', 'Meenu Tyagi', 'Prem Singh'];
 
-const MASTER_EDIT_PASSWORD = 'Print@111'; // unlocks editing across all profiles
+async function _sha256Hex(text) {
+    const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+    return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
+}
 
 // One-time cleanup: remove the auto-set trusted flag from earlier versions
 if (!localStorage.getItem('gp_trust_cleanup_v1')) {
@@ -4774,10 +4769,10 @@ if (!localStorage.getItem('gp_force_logout_v2')) {
 // Trusted device: skip all password prompts (set via browser console: localStorage.setItem('gp_trusted_device','1'))
 const DEVICE_TRUSTED = localStorage.getItem('gp_trusted_device') === '1';
 
-let profileUnlocked = DEVICE_TRUSTED;
+let profileUnlocked = true;   // viewing is open; only editing needs the master password
 let editUnlocked = DEVICE_TRUSTED;
 let pendingEditCallback = null;
-let _pwdMode = 'profile';      // 'profile' = view lock, 'edit' = edit lock
+let _pwdMode = 'edit';         // only edit lock remains
 
 function _showPwdModal(mode) {
     _pwdMode = mode;
@@ -4785,15 +4780,9 @@ function _showPwdModal(mode) {
     const title = document.getElementById('pwdModalTitle');
     const desc  = document.getElementById('pwdModalDesc');
     const cancelBtn = document.getElementById('pwdCancelBtn');
-    if (mode === 'profile') {
-        title.textContent = currentUser + ' — Profile Locked';
-        desc.textContent  = 'Enter your personal password to view this profile\'s financial data.';
-        if (cancelBtn) cancelBtn.style.display = 'none';
-    } else {
-        title.textContent = 'Edit Access Required';
-        desc.textContent  = 'Enter the master password (Print@111) to unlock editing for any profile.';
-        if (cancelBtn) cancelBtn.style.display = '';
-    }
+    title.textContent = 'Edit Access Required';
+    desc.textContent  = 'Enter the master password to add, edit or delete data in any profile.';
+    if (cancelBtn) cancelBtn.style.display = '';
     modal.style.display = 'flex';
     document.getElementById('pwdInput').value = '';
     document.getElementById('pwdError').style.display = 'none';
@@ -4806,43 +4795,21 @@ function requirePassword(callback) {
     _showPwdModal('edit');
 }
 
-function verifyPassword() {
+async function verifyPassword() {
     const val = document.getElementById('pwdInput').value;
-    if (_pwdMode === 'profile') {
-        // Profile view unlock — check per-profile password
-        if (val === (PROFILE_PASSWORDS[currentUser] || '')) {
-            profileUnlocked = true;
-            document.getElementById('pwdModal').style.display = 'none';
-            const content = document.getElementById('mainContent');
-            if (content) content.style.display = '';
-            document.getElementById('pageNav').style.display = '';
-            document.getElementById('aiChatFab').style.display = '';
-            updateAll();
-            showToast('Welcome, ' + currentUser + '!', 'success');
-        } else {
-            document.getElementById('pwdError').style.display = 'block';
-            document.getElementById('pwdInput').value = '';
-            document.getElementById('pwdInput').focus();
-        }
+    const ok = !!val && (await _sha256Hex(val)) === MASTER_PASSWORD_SHA256;
+    if (ok) {
+        editUnlocked = true;   // stays unlocked for all profiles until the page is reloaded
+        document.getElementById('pwdModal').style.display = 'none';
+        if (pendingEditCallback) { pendingEditCallback(); pendingEditCallback = null; }
     } else {
-        // Edit unlock — check master password only
-        if (val === MASTER_EDIT_PASSWORD) {
-            editUnlocked = true;
-            document.getElementById('pwdModal').style.display = 'none';
-            if (pendingEditCallback) { pendingEditCallback(); pendingEditCallback = null; }
-        } else {
-            document.getElementById('pwdError').style.display = 'block';
-            document.getElementById('pwdInput').value = '';
-            document.getElementById('pwdInput').focus();
-        }
+        document.getElementById('pwdError').style.display = 'block';
+        document.getElementById('pwdInput').value = '';
+        document.getElementById('pwdInput').focus();
     }
 }
 
 function closePwdModal() {
-    if (_pwdMode === 'profile' && !profileUnlocked) {
-        showToast('Please enter your profile password to continue.', 'warning');
-        return;
-    }
     document.getElementById('pwdModal').style.display = 'none';
     pendingEditCallback = null;
 }
@@ -6046,8 +6013,8 @@ function gatherFinancialContext() {
         const yearly = calcYearlyForUser(data);
         const years = Object.keys(yearly).sort();
         if (years.length) {
-            ctx += '\n### ' + user + ' — Yearly Summary\n';
-            ctx += 'Year | Equity | F&O | Commodity | Bonds | TotalReturn | AvgCapital | Annualized% | Months\n';
+            ctx += '\n### ' + user + ' — Yearly Summary (Indian Financial Year, April–March)\n';
+            ctx += 'FinancialYear | Equity | F&O | Commodity | Bonds | TotalReturn | AvgCapital | Return% (actual, for months covered) | Months\n';
             years.forEach(yr => {
                 const d = yearly[yr];
                 ctx += yr + ' | ' + fmt(d.equity) + ' | ' + fmt(d.fo) + ' | ' + fmt(d.commodity) + ' | ' + fmt(d.bonds) + ' | ' + fmt(d.total) + ' | ' + fmt(d.avgCapital) + ' | ' + fmtP(d.annualPct) + ' | ' + d.count + '\n';
@@ -6167,7 +6134,7 @@ function buildSystemPrompt() {
         + '- All 4 members have separate trading accounts managed by Ajit.\n\n'
         + 'HOW TO ANSWER:\n'
         + '1. For "total return" or "how much earned" → use the "Total Return (all time)" from KEY FACTS.\n'
-        + '2. For yearly questions → use the "Yearly Summary" table.\n'
+        + '2. For yearly questions → use the "Yearly Summary" table. Years are Indian Financial Years (April–March), e.g. FY 2025-26 = Apr 2025 to Mar 2026.\n'
         + '3. For best/worst month → use KEY FACTS "Best Month" / "Worst Month".\n'
         + '4. For holdings/portfolio → use PORTFOLIO TOTALS section.\n'
         + '5. For comparing members → compare their respective KEY FACTS.\n'
