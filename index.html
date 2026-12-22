@@ -1777,7 +1777,7 @@
         #kpiStrip .kpi-break div { min-width: 0; }
         #kpiStrip .kpi-break span { display: block; font-size: 9.5px; text-transform: uppercase; letter-spacing: .06em; color: var(--text-muted); white-space: nowrap; }
         #kpiStrip .kpi-break b { display: block; font-family: 'Inter','Segoe UI',sans-serif; font-variant-numeric: tabular-nums; font-size: 12.5px; font-weight: 700; white-space: nowrap; }
-        .pf-panel { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.55fr) auto; gap: 0; background: var(--bg-card); border: 1px solid var(--border);
+        .pf-panel { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,2fr) auto; gap: 0; background: var(--bg-card); border: 1px solid var(--border);
                     border-radius: 10px; box-shadow: var(--shadow-sm); margin: 0 0 8px; overflow: hidden; }
         .pf-sec { padding: 9px 14px; min-width: 0; }
         .pf-sec + .pf-sec, .pf-actions { border-left: 1px solid var(--border); }
@@ -1785,6 +1785,7 @@
         .pf-title::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: #6366f1; }
         .pf-pay .pf-title::before { background: var(--emerald); }
         .pf-grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 8px; }
+        .pf-pay .pf-grid { grid-template-columns: repeat(4, minmax(0,1fr)); }
         .pf-m { min-width: 0; }
         .pf-m span { display: block; font-size: 10.5px; color: var(--text-muted); white-space: nowrap; }
         .pf-m b { display: block; font-family: 'Inter','Segoe UI',sans-serif; font-variant-numeric: tabular-nums; font-size: 16px; font-weight: 700; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -1799,8 +1800,30 @@
         .pf-actions .po-btn { width: 100%; text-align: center; padding: 5px 12px; font-size: 11.5px; }
         .pf-empty { font-size: 12px; color: var(--text-muted); }
         .pf-panel:empty { display: none; }
+        .tt-sub { font-size: 11px; color: var(--text-muted); }
+        .tt-stats { display: grid; grid-template-columns: repeat(6, minmax(0,1fr)); gap: 8px; margin-bottom: 10px; }
+        .tt-stat { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 6px 10px; min-width: 0; }
+        .tt-stat span { display: block; font-size: 9.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .07em; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .tt-stat b { display: block; font-family: 'Inter','Segoe UI',sans-serif; font-variant-numeric: tabular-nums; font-size: 15px; font-weight: 700; color: var(--text); white-space: nowrap; }
+        .tt-stat i { display: block; font-style: normal; font-size: 10.5px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .tt-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 8px; }
+        .tt-tip { display: flex; gap: 10px; background: var(--bg); border: 1px solid var(--border); border-left: 4px solid #0891b2; border-radius: 8px; padding: 8px 11px; min-width: 0; }
+        .tt-tip.risk { border-left-color: var(--crimson); }
+        .tt-tip.warn { border-left-color: #d97706; }
+        .tt-tip.good { border-left-color: var(--emerald); }
+        .tt-ic { flex: 0 0 22px; height: 22px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; color: #fff; background: #0891b2; margin-top: 1px; }
+        .tt-tip.risk .tt-ic { background: var(--crimson); } .tt-tip.warn .tt-ic { background: #d97706; } .tt-tip.good .tt-ic { background: var(--emerald); }
+        .tt-tip h4 { margin: 0 0 2px; font-size: 13px; font-weight: 700; color: var(--text); }
+        .tt-tip p { margin: 0; font-size: 12px; line-height: 1.45; color: var(--text-mid, var(--text-muted)); }
+        .tt-tip p b { color: var(--text); }
+        .tt-rules { margin-top: 10px; border: 1px dashed var(--border); border-radius: 8px; padding: 8px 12px; }
+        .tt-rules h4 { margin: 0 0 6px; font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--text-muted); }
+        .tt-rules ul { margin: 0; padding-left: 18px; display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 3px 24px; font-size: 12px; color: var(--text); }
+        .tt-rules li b { font-family: 'Inter','Segoe UI',sans-serif; font-variant-numeric: tabular-nums; }
+        .tt-disc { font-size: 10.5px; color: var(--text-muted); margin-top: 6px; }
+        @media (max-width: 1100px) { .tt-stats { grid-template-columns: repeat(3, minmax(0,1fr)); } .tt-grid, .tt-rules ul { grid-template-columns: 1fr; } }
         @media (max-width: 1100px) { .pf-panel { grid-template-columns: 1fr; } .pf-sec + .pf-sec, .pf-actions { border-left: 0; border-top: 1px solid var(--border); } .pf-actions { flex-direction: row; } }
-        @media (max-width: 700px) { .pf-grid { grid-template-columns: 1fr; } }
+        @media (max-width: 700px) { .pf-grid, .pf-pay .pf-grid { grid-template-columns: 1fr 1fr; } }
         .uv-block { margin-bottom: 8px; }
         .uv-pair { display: grid; grid-template-columns: minmax(0,1.25fr) minmax(0,1fr); gap: 8px; margin: 0 0 8px; align-items: stretch; }
         .uv-pair > .mini-card, .uv-pair > .chart-card { margin: 0; }
@@ -2163,6 +2186,10 @@
                     </div>
                 </div>
             </div>
+        <div class="mini-card uv-block tt-card">
+            <div class="mini-head"><svg class="icon" aria-hidden="true"><use href="#icon-shield"/></svg><h2>Trading Insights &amp; Tips</h2><span class="tt-sub" id="ttSub"></span></div>
+            <div id="tradingTips"></div>
+        </div>
     </div>
 
     <!-- ════════════ FAMILY SUMMARY VIEW ════════════ -->
@@ -4847,6 +4874,145 @@ function _curFyKey() {
 function _pctSpan(p) { return `<span class="${p >= 0 ? 'pos' : 'neg'}">${p.toFixed(2)}%</span>`; }
 function _amtSpan(v) { return `<span class="${v >= 0 ? 'pos' : 'neg'}">${fcPlain(v)}</span>`; }
 
+// ── Trading Insights & Tips (rule-based, from the member's own monthly + FY data) ──
+function renderTradingTips() {
+    const box = document.getElementById('tradingTips');
+    if (!box) return;
+    const sub = document.getElementById('ttSub');
+    const d = (currentFinancialData || []).filter(e => e && e.month);
+    if (d.length < 3) {
+        box.innerHTML = '<div class="pf-empty">Add at least 3 months of data to see personalised trading insights.</div>';
+        if (sub) sub.textContent = ''; return;
+    }
+    const f = v => fcPlain(v), pc = v => (v >= 0 ? '' : '−') + Math.abs(v).toFixed(2) + '%';
+    const segName = { equity: 'Equity', fo: 'F&O', commodity: 'Commodity' };
+    const m = d.map(e => {
+        const eq = e.equityReturn || 0, fo = e.foReturn || 0, co = e.commodityReturn || 0, bd = e.bondInterest || 0;
+        const cap = e.capitalUsed || 0, trade = eq + fo + co;
+        return { month: e.month, eq, fo, co, bd, cap, trade, tPct: cap > 0 ? trade / cap * 100 : 0, oPct: parseFloat(e.percentage) || 0 };
+    });
+    const n = m.length;
+    const wins = m.filter(x => x.trade > 0), losses = m.filter(x => x.trade < 0);
+    const avg = a => a.length ? a.reduce((s, v) => s + v, 0) / a.length : 0;
+    const avgWin = avg(wins.map(x => x.tPct)), avgLoss = Math.abs(avg(losses.map(x => x.tPct)));
+    const winRate = wins.length / n * 100;
+    const payoff = avgLoss > 0 ? avgWin / avgLoss : Infinity;
+    const expectancy = winRate / 100 * avgWin - (1 - winRate / 100) * avgLoss;
+    // drawdown on cumulative trading P&L
+    let cum = 0, peak = 0, maxDD = 0, ddCap = 0;
+    m.forEach(x => { cum += x.trade; if (cum > peak) peak = cum; const dd = peak - cum; if (dd > maxDD) { maxDD = dd; ddCap = x.cap; } });
+    // loss streak
+    let st = 0, maxSt = 0; m.forEach(x => { st = x.trade < 0 ? st + 1 : 0; maxSt = Math.max(maxSt, st); });
+    // segments
+    const seg = { equity: 0, fo: 0, commodity: 0 }, segWin = { equity: [0, 0], fo: [0, 0], commodity: [0, 0] };
+    m.forEach(x => [['equity', x.eq], ['fo', x.fo], ['commodity', x.co]].forEach(([k, v]) => { seg[k] += v; if (v) { segWin[k][1]++; if (v > 0) segWin[k][0]++; } }));
+    const bonds = m.reduce((s, x) => s + x.bd, 0);
+    const tradeTotal = seg.equity + seg.fo + seg.commodity;
+    const grossWin = wins.reduce((s, x) => s + x.trade, 0);
+    const last = m[n - 1], curCap = last.cap;
+    // FY view
+    const fy = calcYearlyForUser(d), fyKeys = Object.keys(fy).sort();
+    const curK = fyKeys[fyKeys.length - 1], prevK = fyKeys.length > 1 ? fyKeys[fyKeys.length - 2] : null;
+    const cur = fy[curK], prev = prevK ? fy[prevK] : null;
+    const fyPos = k => fyKeys.filter(y => fy[y][k] > 0).length;
+    const tips = [];
+    const add = (lvl, title, text) => tips.push({ lvl, title, text });
+
+    // 1. Risk/reward profile
+    if (losses.length && payoff < 0.67) {
+        const nGood = Math.max(1, Math.round(avgLoss / Math.max(avgWin, 0.01)));
+        add('risk', 'Losses are much bigger than wins',
+            `You win <b>${winRate.toFixed(0)}%</b> of months, but an average losing month (<b>−${avgLoss.toFixed(2)}%</b>) is <b>${(avgLoss / Math.max(avgWin, .01)).toFixed(1)}×</b> an average winning month (<b>+${avgWin.toFixed(2)}%</b>). One bad month cancels about <b>${nGood}</b> good months. Prefer defined-risk spreads or hedged positions over naked option selling.`);
+    } else if (losses.length) {
+        add('good', 'Healthy win/loss balance',
+            `Average win <b>+${avgWin.toFixed(2)}%</b> vs average loss <b>−${avgLoss.toFixed(2)}%</b> (payoff ${payoff.toFixed(2)}) with a ${winRate.toFixed(0)}% win rate. Keep position sizes steady so this edge compounds.`);
+    } else {
+        add('good', 'No losing trading month yet', `All ${n} months were profitable on trading. Keep stop-losses in place anyway; a long winning streak often tempts larger size just before a big loss.`);
+    }
+    // 2. Monthly loss cap
+    const big = m.filter(x => x.cap > 0 && x.tPct < -5);
+    if (big.length) {
+        const saved = big.reduce((s, x) => s + (-x.trade - 0.05 * x.cap), 0);
+        add('risk', 'Monthly loss limit would have helped',
+            `<b>${big.length}</b> month${big.length > 1 ? 's' : ''} lost more than 5% of capital (${big.map(x => x.month).join(', ')}). Stopping at −5% for the month would have kept about <b>${f(saved)}</b> more.`);
+    } else {
+        add('good', 'Losses stayed inside 5% a month', `No month lost more than 5% of capital on trading. Write this down as a hard rule so it holds in volatile markets too.`);
+    }
+    // 3. Best and worst segment
+    const order = Object.keys(seg).sort((a, b) => seg[b] - seg[a]);
+    const best = order[0], worst = order[order.length - 1];
+    if (seg[best] > 0) {
+        const [w, t] = segWin[best];
+        add('good', `${segName[best]} is your profit engine`,
+            `${segName[best]} made <b>${f(seg[best])}</b> overall, positive in <b>${fyPos(best)} of ${fyKeys.length}</b> financial years and <b>${t ? (w / t * 100).toFixed(0) : 0}%</b> of active months. Put most of your risk budget here.`);
+    }
+    if (seg[worst] < 0) {
+        const pctWiped = grossWin > 0 ? Math.min(100, -seg[worst] / (seg.equity + seg.fo + seg.commodity - seg[worst]) * 100) : 0;
+        add('risk', `${segName[worst]} is losing money`,
+            `${segName[worst]} lost <b>${f(-seg[worst])}</b>, wiping out <b>${pctWiped.toFixed(0)}%</b> of the gains from your other segments. Cut size sharply, trade it only with a stop-loss or hedge, or pause it until you have a written plan.`);
+    }
+    // 4. FY trend
+    if (prev && cur) {
+        const better = cur.annualPct >= prev.annualPct;
+        add(better ? 'good' : 'warn', `FY ${curK.replace('FY ', '')} vs FY ${prevK.replace('FY ', '')}`,
+            `This FY so far: <b>${pc(cur.annualPct)}</b> on average capital (${cur.count} mo). Last FY: <b>${pc(prev.annualPct)}</b> (${prev.count} mo). ` +
+            (better ? 'You are ahead of last year; protect gains rather than increasing size.' : `You are behind last year by <b>${(prev.annualPct - cur.annualPct).toFixed(2)} points</b>. Focus on avoiding further losses before chasing the gap.`));
+    }
+    // 5. Drawdown
+    if (maxDD > 0) {
+        const ddPct = ddCap > 0 ? maxDD / ddCap * 100 : 0;
+        add(ddPct > 10 ? 'risk' : ddPct > 5 ? 'warn' : 'info', 'Largest fall from a peak',
+            `Your trading P&L dropped <b>${f(maxDD)}</b> from its high (about <b>${ddPct.toFixed(1)}%</b> of capital at the time). ${ddPct > 10 ? 'A fall this deep needs ' + (100 / (100 - ddPct) * 100 - 100).toFixed(0) + '% gain to recover; reduce size after any 5% drawdown.' : 'Keep drawdowns under 10% so recovery stays easy.'}`);
+    }
+    // 6. Loss streak
+    if (maxSt >= 2) add('warn', `Up to ${maxSt} losing months in a row`, `Rule of thumb: after <b>2 losing months</b>, halve position size until you have one profitable month back.`);
+    // 7. Bonds cushion
+    const ov = tradeTotal + bonds;
+    if (bonds > 0) {
+        const curShare = cur && cur.total > 0 ? cur.bonds / cur.total * 100 : null;
+        add('info', 'Bonds are your safety net',
+            `Bond interest has paid <b>${f(bonds)}</b> in total (${ov > 0 ? (bonds / ov * 100).toFixed(0) + '% of overall profit' : 'while trading was negative'})` +
+            (curShare !== null ? `, and <b>${Math.min(curShare, 999).toFixed(0)}%</b> of this FY's profit` : '') + `. Keep this income separate; don't use bond holdings as margin for naked positions.`);
+    }
+    // 8. Concentration
+    const topWin = wins.length ? Math.max(...wins.map(x => x.trade)) : 0;
+    if (tradeTotal > 0 && topWin / tradeTotal > 0.3) {
+        const tm = wins.find(x => x.trade === topWin);
+        add('warn', 'Profits depend on a few months', `Your best month (${tm.month}, <b>${f(topWin)}</b>) is <b>${(topWin / tradeTotal * 100).toFixed(0)}%</b> of total trading profit. Look for steadier, repeatable setups rather than one-off big months.`);
+    }
+    // 9. Equity share
+    if (seg.equity > 0 && tradeTotal > 0 && seg.equity / tradeTotal < 0.12 && best !== 'equity') {
+        add('info', 'Equity adds little', `Equity is only <b>${(seg.equity / tradeTotal * 100).toFixed(0)}%</b> of trading profit (${f(seg.equity)}). Either give it a clear system (swing or long-term SIP) or simplify and focus on what works.`);
+    }
+    // 10. Target hit rate
+    const hit = m.filter(x => x.oPct >= 1.5).length;
+    add(hit / n >= 0.5 ? 'good' : 'info', '1.5% monthly target', `Hit in <b>${hit} of ${n}</b> months (${(hit / n * 100).toFixed(0)}%). Average monthly trading return is <b>${pc(avg(m.map(x => x.tPct)))}</b>; expectancy per month is <b>${pc(expectancy)}</b> of capital.`);
+
+    const rank = { risk: 0, warn: 1, good: 2, info: 3 }, icon = { risk: '!', warn: '⚠', good: '✓', info: 'i' };
+    tips.sort((a, b) => rank[a.lvl] - rank[b.lvl]);
+    if (sub) sub.textContent = `· based on ${n} months, ${fyKeys.length} FY${fyKeys.length > 1 ? 's' : ''}`;
+    const stat = (l, v, s, cls = '') => `<div class="tt-stat"><span>${l}</span><b class="${cls}">${v}</b><i>${s}</i></div>`;
+    box.innerHTML =
+        `<div class="tt-stats">` +
+        stat('Trading win rate', winRate.toFixed(0) + '%', `${wins.length} of ${n} months`, winRate >= 50 ? 'pos' : 'neg') +
+        stat('Avg winning month', '+' + avgWin.toFixed(2) + '%', 'of capital', 'pos') +
+        stat('Avg losing month', losses.length ? '−' + avgLoss.toFixed(2) + '%' : '—', `${losses.length} losing months`, losses.length ? 'neg' : '') +
+        stat('Payoff ratio', isFinite(payoff) ? payoff.toFixed(2) : '—', 'avg win ÷ avg loss', payoff >= 1 ? 'pos' : payoff < 0.67 ? 'neg' : '') +
+        stat('Max drawdown', maxDD ? '−' + f(maxDD) : '—', 'from P&L peak', maxDD ? 'neg' : '') +
+        stat('Longest loss run', maxSt + (maxSt === 1 ? ' month' : ' months'), 'consecutive', maxSt >= 3 ? 'neg' : '') +
+        `</div><div class="tt-grid">` +
+        tips.map(t => `<div class="tt-tip ${t.lvl}"><div class="tt-ic">${icon[t.lvl]}</div><div><h4>${t.title}</h4><p>${t.text}</p></div></div>`).join('') +
+        `</div><div class="tt-rules"><h4>Your risk rules (from current capital ${f(curCap)})</h4><ul>
+            <li>Stop trading for the month at <b>−${f(curCap * 0.05)}</b> (5% of capital)</li>
+            <li>Risk at most <b>${f(curCap * 0.01)}</b> per trade (1% of capital)</li>
+            <li>Stop for the day at <b>−${f(curCap * 0.02)}</b> (2% of capital)</li>
+            <li>After 2 losing months, trade at <b>half size</b></li>
+            <li>Sell options only as spreads or hedged — <b>no naked positions</b></li>
+            <li>Review this panel at the end of every month before adding size</li>
+        </ul></div>
+        <div class="tt-disc">Generated automatically from your own data. These are risk-management guidelines, not investment advice.</div>`;
+}
+
 function updateUserFyTable() {
     const tb = document.querySelector('#userFyTable tbody');
     if (!tb) return;
@@ -4980,6 +5146,7 @@ function updateAll() {
         updateCumulativeUserChart();
         updateTable();
         updateUserFyTable();
+        renderTradingTips();
     }
     const tp = document.getElementById('taxPlannerPage');
     if (tp && tp.style.display !== 'none') renderTaxPlanner();
@@ -6627,7 +6794,7 @@ function renderUpcomingPayouts() {
         <div class="pf-m"><span>Unrealised P&amp;L</span><b class="${ps.pnl >= 0 ? 'pos' : 'neg'}">${ps.pnl >= 0 ? '+' : ''}${fINR(ps.pnl)}</b></div>
         <div class="pf-m" title="Annual interest ${fINR(ps.annualInt || 0)}"><span>Interest / month</span><b class="${ps.annualInt ? 'pos' : ''}">${ps.annualInt ? fINR(ps.monthlyInt) : '—'}</b></div>
     </div></div>`;
-    // Build payout events over the next ~13 months, pick next 3
+    // Build payout events over the next ~13 months, pick next 4
     const events = [];
     HOLDINGS_BONDS.forEach(r => {
         if (!r.coupon || !r.payMonths || !r.payMonths.length) return;
@@ -6640,7 +6807,7 @@ function renderUpcomingPayouts() {
         }));
     });
     events.sort((a, b) => a.dt - b.dt);
-    const next3 = events.slice(0, 3);
+    const next3 = events.slice(0, 4);
     const cards = next3.map((e, i) => {
         const days = Math.round((e.dt - now) / 86400000);
         const dl = days <= 0 ? 'today' : days === 1 ? 'tomorrow' : `in ${days}d`;
