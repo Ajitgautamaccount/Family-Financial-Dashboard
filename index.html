@@ -1048,6 +1048,7 @@
             max-width: 280px;
         }
         #chartTooltip.visible { opacity: 1; }
+        @media (hover: none), (pointer: coarse), (max-width: 700px) { #chartTooltip { display: none !important; } }
         .ct-inner {
             background: rgba(14,22,50,0.97);
             border: 1.5px solid #c9a84c;
@@ -3424,7 +3425,7 @@ const baseChartConfig = {
                 const hdrEl = document.getElementById('ctHeader');
                 const bdEl  = document.getElementById('ctBody');
                 const ftEl  = document.getElementById('ctFooter');
-                if (!ttEl) return;
+                if (!ttEl || window.matchMedia("(hover: none), (pointer: coarse), (max-width: 700px)").matches) { if (ttEl) ttEl.classList.remove("visible"); return; }
                 const tooltip = context.tooltip;
                 if (tooltip.opacity === 0) { ttEl.classList.remove('visible'); return; }
                 const id = context.chart.canvas.id;
