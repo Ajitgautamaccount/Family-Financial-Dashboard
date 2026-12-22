@@ -2192,6 +2192,12 @@
                 <div class="chart-canvas-wrap cw-fill"><canvas id="cumulativeUserChart"></canvas></div>
             </div>
         </div>
+
+        <div id="userMonthByMonthCard" class="heatmap-card" style="display:none">
+            <h3>Month by month (%)</h3>
+            <div id="userMonthByMonthTable"></div>
+        </div>
+
         <div class="cg3 cg2">
             <div class="chart-card">
                 <div class="chart-card-title">Monthly % Return</div>
@@ -4659,10 +4665,10 @@ function updateOverallYearlySummary() {
 
 // Family-level monthly % return, by calendar year — capital-weighted across members
 // (same approach as calcOverallYearly: sum of rupee returns / sum of capital, not a plain average).
-function calcOverallMonthlyGrid() {
+function _buildMonthlyGrid(entryArrays) {
     const MN = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
     const cells = {}; // cells[year][monthIdx] = { total, cap }
-    Object.values(allUserData).forEach(ud => ud.forEach(e => {
+    entryArrays.forEach(ud => ud.forEach(e => {
         const [mon, yy] = (e.month || '').split('-');
         const mIdx = MN.indexOf(mon);
         if (mIdx === -1 || !yy) return;
@@ -4685,6 +4691,10 @@ function calcOverallMonthlyGrid() {
     });
 }
 
+function calcOverallMonthlyGrid() {
+    return _buildMonthlyGrid(Object.values(allUserData));
+}
+
 // Green/red tint scaled by magnitude, capped at ±12% for full saturation.
 function _heatmapCellStyle(v) {
     if (v === null || v === undefined) return 'class="hm-empty"';
@@ -4697,10 +4707,9 @@ function _heatmapCellStyle(v) {
     return `style="background:rgba(${rgb},${alpha.toFixed(2)});color:${color}"`;
 }
 
-function updateMonthByMonthTable() {
-    const card = document.getElementById('monthByMonthCard');
-    const wrap = document.getElementById('monthByMonthTable');
-    const grid = calcOverallMonthlyGrid();
+function _renderMonthByMonthGrid(cardId, wrapId, grid) {
+    const card = document.getElementById(cardId);
+    const wrap = document.getElementById(wrapId);
     if (!grid.length) { card.style.display = 'none'; return; }
     card.style.display = 'block';
     const MN = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
@@ -4716,6 +4725,14 @@ function updateMonthByMonthTable() {
     });
     html += '</tbody></table>';
     wrap.innerHTML = html;
+}
+
+function updateMonthByMonthTable() {
+    _renderMonthByMonthGrid('monthByMonthCard', 'monthByMonthTable', calcOverallMonthlyGrid());
+}
+
+function updateUserMonthByMonthTable() {
+    _renderMonthByMonthGrid('userMonthByMonthCard', 'userMonthByMonthTable', _buildMonthlyGrid([currentFinancialData]));
 }
 
 function updateOverallCharts() {
@@ -5253,6 +5270,7 @@ function updateAll() {
         updateCumulativeUserChart();
         updateTable();
         updateUserFyTable();
+        updateUserMonthByMonthTable();
         renderTradingTips();
     }
     const tp = document.getElementById('taxPlannerPage');
