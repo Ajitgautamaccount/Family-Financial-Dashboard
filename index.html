@@ -2197,6 +2197,11 @@
             <div id="userMonthByMonthTable"></div>
         </div>
 
+        <div id="userMonthByMonthInrCard" class="heatmap-card" style="display:none">
+            <h3>Month by month (₹)</h3>
+            <div id="userMonthByMonthInrTable"></div>
+        </div>
+
         <div class="cg3 cg2">
             <div class="chart-card">
                 <div class="chart-card-title">Monthly % Return</div>
@@ -2387,6 +2392,11 @@
         <div id="monthByMonthCard" class="heatmap-card" style="display:none">
             <h3>Month by month (%)</h3>
             <div id="monthByMonthTable"></div>
+        </div>
+
+        <div id="monthByMonthInrCard" class="heatmap-card" style="display:none">
+            <h3>Month by month (₹)</h3>
+            <div id="monthByMonthInrTable"></div>
         </div>
 
         <details class="mini-card fam-details">
@@ -4734,6 +4744,75 @@ function updateUserMonthByMonthTable() {
     _renderMonthByMonthGrid('userMonthByMonthCard', 'userMonthByMonthTable', _buildMonthlyGrid([currentFinancialData]));
 }
 
+// Raw rupee monthly return, by calendar year (sum across members, no capital weighting).
+function _buildMonthlyInrGrid(entryArrays) {
+    const MN = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    const cells = {}; // cells[year][monthIdx] = { total, has }
+    entryArrays.forEach(ud => ud.forEach(e => {
+        const [mon, yy] = (e.month || '').split('-');
+        const mIdx = MN.indexOf(mon);
+        if (mIdx === -1 || !yy) return;
+        const yr = 2000 + parseInt(yy, 10);
+        if (!cells[yr]) cells[yr] = Array.from({length:12}, () => ({ total: 0, has: false }));
+        cells[yr][mIdx].total += e.monthlyReturn || 0;
+        cells[yr][mIdx].has = true;
+    }));
+    const years = Object.keys(cells).map(Number).sort((a,b) => a-b);
+    return years.map(yr => {
+        let yrTotal = 0;
+        const months = cells[yr].map(c => {
+            if (!c.has) return null;
+            yrTotal += c.total;
+            return c.total;
+        });
+        return { year: yr, months, yearPct: yrTotal };
+    });
+}
+
+function calcOverallMonthlyInrGrid() {
+    return _buildMonthlyInrGrid(Object.values(allUserData));
+}
+
+// Green/red tint scaled by magnitude, capped at ₹1L for full saturation.
+function _heatmapCellStyleInr(v) {
+    if (v === null || v === undefined) return 'class="hm-empty"';
+    const cap = 100000;
+    const alpha = Math.min(Math.abs(v), cap) / cap * 0.75 + (v === 0 ? 0 : 0.06);
+    const rgb = v >= 0 ? '34,160,94' : '224,76,60';
+    const color = document.body.classList.contains('dark-mode')
+        ? (v >= 0 ? '#6ee7a8' : '#ff9b8a')
+        : (v >= 0 ? 'var(--emerald)' : 'var(--crimson)');
+    return `style="background:rgba(${rgb},${alpha.toFixed(2)});color:${color}"`;
+}
+
+function _renderMonthByMonthInrGrid(cardId, wrapId, grid) {
+    const card = document.getElementById(cardId);
+    const wrap = document.getElementById(wrapId);
+    if (!grid.length) { card.style.display = 'none'; return; }
+    card.style.display = 'block';
+    const MN = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    let html = '<table class="heatmap-table"><thead><tr><th>Year</th>' +
+        MN.map(m => `<th>${m}</th>`).join('') + '<th>Year</th></tr></thead><tbody>';
+    grid.forEach(row => {
+        html += `<tr><td class="hm-year">${row.year}</td>`;
+        row.months.forEach(v => {
+            html += `<td ${_heatmapCellStyleInr(v)}>${v === null ? '—' : fINR(v)}</td>`;
+        });
+        const yp = row.yearPct;
+        html += `<td class="hm-total ${yp >= 0 ? 'pos' : 'neg'}">${fINR(yp)}</td></tr>`;
+    });
+    html += '</tbody></table>';
+    wrap.innerHTML = html;
+}
+
+function updateMonthByMonthInrTable() {
+    _renderMonthByMonthInrGrid('monthByMonthInrCard', 'monthByMonthInrTable', calcOverallMonthlyInrGrid());
+}
+
+function updateUserMonthByMonthInrTable() {
+    _renderMonthByMonthInrGrid('userMonthByMonthInrCard', 'userMonthByMonthInrTable', _buildMonthlyInrGrid([currentFinancialData]));
+}
+
 function updateOverallCharts() {
 }
 
@@ -5259,6 +5338,7 @@ function updateAll() {
         updateFamilySummaries();
         updateOverallYearlySummary();
         updateMonthByMonthTable();
+        updateMonthByMonthInrTable();
         displayAllUsersYearlySummaries();
         updateOverallCharts();
     } else {
@@ -5270,6 +5350,7 @@ function updateAll() {
         updateTable();
         updateUserFyTable();
         updateUserMonthByMonthTable();
+        updateUserMonthByMonthInrTable();
         renderTradingTips();
     }
     const tp = document.getElementById('taxPlannerPage');
