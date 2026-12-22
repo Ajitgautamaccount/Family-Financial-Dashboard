@@ -480,6 +480,31 @@
         }
         .badge-positive { background: #dcfce7; color: var(--emerald); }
         .badge-negative { background: #fee2e2; color: var(--crimson); }
+
+        /* ── MONTH-BY-MONTH HEATMAP ── */
+        .heatmap-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 22px 24px;
+            box-shadow: var(--shadow-sm);
+            margin: 18px 0 36px;
+            overflow-x: auto;
+        }
+        .heatmap-card h3 { font-family: 'Playfair Display', serif; font-size: 18px; font-weight: 600; color: var(--navy); margin-bottom: 16px; }
+        .heatmap-table { border-collapse: collapse; width: 100%; min-width: 760px; font-size: 12.5px; }
+        .heatmap-table th {
+            font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em;
+            color: var(--text-muted); padding: 8px 6px; text-align: center; background: var(--bg);
+        }
+        .heatmap-table th:first-child, .heatmap-table td.hm-year { text-align: left; padding-left: 10px; }
+        .heatmap-table td { padding: 9px 6px; text-align: center; font-variant-numeric: tabular-nums; border-radius: 6px; }
+        .heatmap-table td.hm-year { font-family: 'Playfair Display', serif; font-weight: 600; color: var(--navy); border-radius: 0; }
+        .heatmap-table td.hm-total { font-weight: 700; border-radius: 0; }
+        .heatmap-table td.hm-total.pos { color: var(--emerald); }
+        .heatmap-table td.hm-total.neg { color: var(--crimson); }
+        .heatmap-table td.hm-empty { color: var(--text-muted); }
+        .heatmap-table tr + tr td { border-top: 1px solid var(--border); }
         .summary-row {
             display: flex; justify-content: space-between; align-items: center;
             padding: 8px 0;
@@ -2353,6 +2378,11 @@
         </div>
 
         <div id="overallYearlySummary" class="cards-grid" style="display:none"></div>
+
+        <div id="monthByMonthCard" class="heatmap-card" style="display:none">
+            <h3>Month by month (%)</h3>
+            <div id="monthByMonthTable"></div>
+        </div>
 
         <details class="mini-card fam-details">
             <summary>Member-wise FY breakdown <span>Equity+F&amp;O · Commodity · Bond · FY %</span></summary>
@@ -4627,6 +4657,67 @@ function updateOverallYearlySummary() {
     });
 }
 
+// Family-level monthly % return, by calendar year — capital-weighted across members
+// (same approach as calcOverallYearly: sum of rupee returns / sum of capital, not a plain average).
+function calcOverallMonthlyGrid() {
+    const MN = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    const cells = {}; // cells[year][monthIdx] = { total, cap }
+    Object.values(allUserData).forEach(ud => ud.forEach(e => {
+        const [mon, yy] = (e.month || '').split('-');
+        const mIdx = MN.indexOf(mon);
+        if (mIdx === -1 || !yy) return;
+        const yr = 2000 + parseInt(yy, 10);
+        if (!cells[yr]) cells[yr] = Array.from({length:12}, () => ({ total: 0, cap: 0 }));
+        cells[yr][mIdx].total += e.monthlyReturn || 0;
+        cells[yr][mIdx].cap += e.capitalUsed || 0;
+    }));
+    const years = Object.keys(cells).map(Number).sort((a,b) => a-b);
+    return years.map(yr => {
+        let yrTotal = 0, yrCapSum = 0, yrCount = 0;
+        const months = cells[yr].map(c => {
+            if (c.cap <= 0) return null;
+            yrTotal += c.total; yrCapSum += c.cap; yrCount++;
+            return (c.total / c.cap) * 100;
+        });
+        const yrAvgCap = yrCount ? yrCapSum / yrCount : 0;
+        const yearPct = yrAvgCap > 0 ? (yrTotal / yrAvgCap) * 100 : 0;
+        return { year: yr, months, yearPct };
+    });
+}
+
+// Green/red tint scaled by magnitude, capped at ±12% for full saturation.
+function _heatmapCellStyle(v) {
+    if (v === null || v === undefined) return 'class="hm-empty"';
+    const cap = 12;
+    const alpha = Math.min(Math.abs(v), cap) / cap * 0.75 + (v === 0 ? 0 : 0.06);
+    const rgb = v >= 0 ? '34,160,94' : '224,76,60';
+    const color = document.body.classList.contains('dark-mode')
+        ? (v >= 0 ? '#6ee7a8' : '#ff9b8a')
+        : (v >= 0 ? 'var(--emerald)' : 'var(--crimson)');
+    return `style="background:rgba(${rgb},${alpha.toFixed(2)});color:${color}"`;
+}
+
+function updateMonthByMonthTable() {
+    const card = document.getElementById('monthByMonthCard');
+    const wrap = document.getElementById('monthByMonthTable');
+    const grid = calcOverallMonthlyGrid();
+    if (!grid.length) { card.style.display = 'none'; return; }
+    card.style.display = 'block';
+    const MN = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    let html = '<table class="heatmap-table"><thead><tr><th>Year</th>' +
+        MN.map(m => `<th>${m}</th>`).join('') + '<th>Year</th></tr></thead><tbody>';
+    grid.forEach(row => {
+        html += `<tr><td class="hm-year">${row.year}</td>`;
+        row.months.forEach(v => {
+            html += `<td ${_heatmapCellStyle(v)}>${v === null ? '—' : v.toFixed(1)}</td>`;
+        });
+        const yp = row.yearPct;
+        html += `<td class="hm-total ${yp >= 0 ? 'pos' : 'neg'}">${yp >= 0 ? '+' : ''}${yp.toFixed(1)}%</td></tr>`;
+    });
+    html += '</tbody></table>';
+    wrap.innerHTML = html;
+}
+
 function updateOverallCharts() {
 }
 
@@ -5151,6 +5242,7 @@ function updateAll() {
         updateMonthlyPercentageAllUsersChart();
         updateFamilySummaries();
         updateOverallYearlySummary();
+        updateMonthByMonthTable();
         displayAllUsersYearlySummaries();
         updateOverallCharts();
     } else {
