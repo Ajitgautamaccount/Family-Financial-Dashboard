@@ -1777,7 +1777,7 @@
         #kpiStrip .kpi-break div { min-width: 0; }
         #kpiStrip .kpi-break span { display: block; font-size: 9.5px; text-transform: uppercase; letter-spacing: .06em; color: var(--text-muted); white-space: nowrap; }
         #kpiStrip .kpi-break b { display: block; font-family: 'Inter','Segoe UI',sans-serif; font-variant-numeric: tabular-nums; font-size: 12.5px; font-weight: 700; white-space: nowrap; }
-        .pf-panel { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,2fr) auto; gap: 0; background: var(--bg-card); border: 1px solid var(--border);
+        .pf-panel { display: grid; grid-template-columns: minmax(0,0.9fr) minmax(0,2.5fr) auto; gap: 0; background: var(--bg-card); border: 1px solid var(--border);
                     border-radius: 10px; box-shadow: var(--shadow-sm); margin: 0 0 8px; overflow: hidden; }
         .pf-sec { padding: 9px 14px; min-width: 0; }
         .pf-sec + .pf-sec, .pf-actions { border-left: 1px solid var(--border); }
@@ -1785,7 +1785,7 @@
         .pf-title::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: #6366f1; }
         .pf-pay .pf-title::before { background: var(--emerald); }
         .pf-grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 8px; }
-        .pf-pay .pf-grid { grid-template-columns: repeat(4, minmax(0,1fr)); }
+        .pf-pay .pf-grid { grid-template-columns: repeat(5, minmax(0,1fr)); }
         .pf-m { min-width: 0; }
         .pf-m span { display: block; font-size: 10.5px; color: var(--text-muted); white-space: nowrap; }
         .pf-m b { display: block; font-family: 'Inter','Segoe UI',sans-serif; font-variant-numeric: tabular-nums; font-size: 16px; font-weight: 700; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -6794,7 +6794,7 @@ function renderUpcomingPayouts() {
         <div class="pf-m"><span>Unrealised P&amp;L</span><b class="${ps.pnl >= 0 ? 'pos' : 'neg'}">${ps.pnl >= 0 ? '+' : ''}${fINR(ps.pnl)}</b></div>
         <div class="pf-m" title="Annual interest ${fINR(ps.annualInt || 0)}"><span>Interest / month</span><b class="${ps.annualInt ? 'pos' : ''}">${ps.annualInt ? fINR(ps.monthlyInt) : '—'}</b></div>
     </div></div>`;
-    // Build payout events over the next ~13 months, pick next 4
+    // Build payout events over the next ~13 months, pick next 5
     const events = [];
     HOLDINGS_BONDS.forEach(r => {
         if (!r.coupon || !r.payMonths || !r.payMonths.length) return;
@@ -6807,7 +6807,7 @@ function renderUpcomingPayouts() {
         }));
     });
     events.sort((a, b) => a.dt - b.dt);
-    const next3 = events.slice(0, 4);
+    const next3 = events.slice(0, 5);
     const cards = next3.map((e, i) => {
         const days = Math.round((e.dt - now) / 86400000);
         const dl = days <= 0 ? 'today' : days === 1 ? 'tomorrow' : `in ${days}d`;
