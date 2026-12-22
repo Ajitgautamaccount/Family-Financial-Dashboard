@@ -1779,7 +1779,11 @@
         .uv-cum { display: flex; flex-direction: column; }
         .uv-cum .cw-fill { position: relative; flex: 1 1 auto; min-height: 220px; height: auto; }
         .cg3.cg2 { grid-template-columns: repeat(2, 1fr); }
-        #userFyTable td, #userFyTable th { text-align: right; }
+        #userFyTable td, #userFyTable th { text-align: right; white-space: nowrap; padding-left: 6px; padding-right: 6px; }
+        #userFyTable th { font-size: 10.5px; }
+        #userFyTable td { font-size: 12.5px; font-variant-numeric: tabular-nums; }
+        #userFyTable tr.fy-total td { border-top: 2px solid var(--border); font-weight: 700; }
+        #userFyTable .fy-ov { font-weight: 700; }
         #userFyTable td:first-child, #userFyTable th:first-child { text-align: left; }
         #familyKpi.stat-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
         .fam-details { margin: 0 0 8px; padding: 0; }
@@ -2076,7 +2080,7 @@
                 <div class="table-wrap">
                     <div class="table-scroll">
                         <table id="userFyTable" class="compact-table">
-                            <thead><tr><th>FY (Apr–Mar)</th><th>Return</th><th>Eq+F&amp;O</th><th>Avg Capital</th><th>FY %</th></tr></thead>
+                            <thead><tr><th>FY (Apr–Mar)</th><th>Equity</th><th>F&amp;O</th><th>Commodity</th><th>Bonds</th><th title="Equity + F&amp;O + Commodity">Total Options</th><th title="Total Options + Bonds">Overall</th><th>Avg Capital</th><th>FY %</th></tr></thead>
                             <tbody></tbody>
                         </table>
                     </div>
@@ -4820,17 +4824,29 @@ function updateUserFyTable() {
     if (!tb) return;
     const y = calcYearlyForUser(currentFinancialData);
     const yrs = Object.keys(y).sort().reverse();
-    if (!yrs.length) { tb.innerHTML = '<tr><td colspan="5" style="text-align:center;color:var(--text-muted)">No data yet — use “Manage data” to add a month.</td></tr>'; return; }
-    tb.innerHTML = yrs.map(yr => {
-        const d = y[yr];
-        return `<tr>
-            <td><strong>${fyCell(yr.replace('FY ', ''), d.count)}</strong></td>
-            <td>${_amtSpan(d.total)}</td>
-            <td>${fcPlain(d.equity + d.fo)}</td>
+    if (!yrs.length) { tb.innerHTML = '<tr><td colspan="9" style="text-align:center;color:var(--text-muted)">No data yet — use “Upload monthly” or “Manage data” to add a month.</td></tr>'; return; }
+    const row = (label, d, pct, cls = '') => {
+        const opt = d.equity + d.fo + d.commodity;
+        return `<tr class="${cls}">
+            <td><strong>${label}</strong></td>
+            <td>${_amtSpan(d.equity)}</td>
+            <td>${_amtSpan(d.fo)}</td>
+            <td>${_amtSpan(d.commodity)}</td>
+            <td>${_amtSpan(d.bonds)}</td>
+            <td>${_amtSpan(opt)}</td>
+            <td class="fy-ov">${_amtSpan(d.total)}</td>
             <td>${fcPlain(d.avgCapital)}</td>
-            <td><strong>${_pctSpan(d.annualPct)}</strong></td>
+            <td><strong>${pct === null ? '—' : _pctSpan(pct)}</strong></td>
         </tr>`;
-    }).join('');
+    };
+    let html = yrs.map(yr => row(fyCell(yr.replace('FY ', ''), y[yr].count), y[yr], y[yr].annualPct)).join('');
+    if (yrs.length > 1) {
+        const t = { equity:0, fo:0, commodity:0, bonds:0, total:0, capSum:0, count:0 };
+        yrs.forEach(yr => ['equity','fo','commodity','bonds','total','capSum','count'].forEach(k => t[k] += y[yr][k]));
+        t.avgCapital = t.count ? t.capSum / t.count : 0;
+        html += row(`Total <span style="font-size:10.5px;color:var(--text-muted);font-weight:400">(${t.count} mo)</span>`, t, null, 'fy-total');
+    }
+    tb.innerHTML = html;
 }
 
 function _memberSnapshot(name) {
