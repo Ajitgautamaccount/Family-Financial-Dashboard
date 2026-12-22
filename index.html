@@ -10,8 +10,9 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Dharohar">
     <link rel="manifest" href="manifest.json">
-    <link rel="apple-touch-icon" href="icons/apple-touch-icon.svg">
+    <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
     <link rel="icon" type="image/svg+xml" href="icons/icon-192.svg">
+    <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
     <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=DM+Sans:wght@300;400;500;600&family=Inter:wght@500;600;700&display=swap" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.0.0"></script>
@@ -1914,6 +1915,28 @@
             .compact-hero.hero-kpis { grid-template-columns: 1fr; }
             #kpiStrip.kpi-row, #familyKpi.stat-grid { grid-template-columns: 1fr 1fr; }
             .manage-panel input[type=number] { width: calc(50% - 4px); }
+            /* Android / phone layout */
+            html, body { overflow-x: hidden; max-width: 100%; }
+            .container { padding: 8px 10px 80px; }
+            .page-header { padding: 10px 12px 8px; }
+            .header-title { font-size: 17px !important; line-height: 1.2; }
+            .gp-logo-wrap { display: none; }
+            .page-nav-inner { overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; padding: 0 4px; }
+            .page-nav-inner::-webkit-scrollbar { display: none; }
+            .page-nav-btn { flex: 0 0 auto; white-space: nowrap; padding: 10px 12px; font-size: 11px; }
+            .profile-bar { gap: 6px; }
+            .pb-actions { flex-wrap: wrap; }
+            .pb-actions .btn { flex: 1 1 30%; justify-content: center; padding-left: 6px; padding-right: 6px; font-size: 12px; }
+            #kpiStrip .kpi-main { grid-column: 1 / -1; }
+            .cg3.cg2 { grid-template-columns: 1fr; }
+            .uv-cum .cw-fill { min-height: 200px; }
+            .chart-canvas-wrap.cw-sm { height: 210px; }
+            .table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+            .mini-head { flex-wrap: wrap; }
+            .tt-stats { grid-template-columns: 1fr 1fr; }
+            .fam-members { grid-template-columns: 1fr; }
+            .btn, .page-nav-btn, .sh-toggle { min-height: 36px; }
+            input, select, textarea { font-size: 16px; } /* stops Android auto-zoom on focus */
         }
         @media print {
             .profile-bar, .manage-panel { display: none !important; }
