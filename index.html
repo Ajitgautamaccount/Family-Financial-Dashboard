@@ -491,16 +491,15 @@
             padding: 22px 24px;
             box-shadow: var(--shadow-sm);
             margin: 18px 0 36px;
-            overflow-x: auto;
         }
         .heatmap-card h3 { font-family: 'Playfair Display', serif; font-size: 18px; font-weight: 600; color: var(--navy); margin-bottom: 16px; }
-        .heatmap-table { border-collapse: separate; border-spacing: 5px; width: 100%; min-width: 760px; font-size: 12.5px; }
+        .heatmap-table { border-collapse: separate; border-spacing: 3px; width: 100%; table-layout: fixed; font-family: 'Inter','Segoe UI',Roboto,Arial,sans-serif; font-size: 10.5px; }
         .heatmap-table th {
-            font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em;
-            color: var(--text-muted); padding: 6px 4px; text-align: center; background: var(--bg);
+            font-size: 9.5px; font-weight: 600; text-transform: uppercase; letter-spacing: .03em;
+            color: var(--text-muted); padding: 5px 2px; text-align: center; background: var(--bg);
         }
-        .heatmap-table th:first-child, .heatmap-table td.hm-year { text-align: left; padding-left: 8px; }
-        .heatmap-table td { padding: 8px 6px; min-width: 36px; text-align: center; font-variant-numeric: tabular-nums; border-radius: 6px; }
+        .heatmap-table th:first-child, .heatmap-table td.hm-year { text-align: left; padding-left: 6px; }
+        .heatmap-table td { padding: 6px 3px; text-align: center; font-variant-numeric: tabular-nums; border-radius: 5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
         .heatmap-table td.hm-year { font-family: 'Playfair Display', serif; font-weight: 600; color: var(--navy); border-radius: 0; background: transparent; }
         .heatmap-table td.hm-total { font-weight: 700; border-radius: 0; background: transparent; }
         .heatmap-table td.hm-total.pos { color: var(--emerald); }
