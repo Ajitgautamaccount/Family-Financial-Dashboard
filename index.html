@@ -5679,7 +5679,9 @@ function bondMeta(name, fallback) {
     // member's bond (BOND_MASTER is built from Ajit Gautam's holdings) override it.
     const own = fallback && fallback.coupon ? {
         coupon: fallback.coupon,
-        payMonths: (fallback.payMonths && fallback.payMonths.length) ? fallback.payMonths : (BOND_MASTER[k] ? BOND_MASTER[k].payMonths : []),
+        // Fall back to a generic semi-annual schedule (not []) so the bond still shows up
+        // in the Interest Payout Schedule / payout tiles once its coupon has been persisted.
+        payMonths: (fallback.payMonths && fallback.payMonths.length) ? fallback.payMonths : (BOND_MASTER[k] ? BOND_MASTER[k].payMonths : [1, 7]),
         payDay: fallback.payDay || (BOND_MASTER[k] ? BOND_MASTER[k].payDay : 1),
         payFreq: fallback.payFreq || (BOND_MASTER[k] ? BOND_MASTER[k].payFreq : undefined),
     } : null;
