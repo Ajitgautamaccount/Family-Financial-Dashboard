@@ -1829,7 +1829,7 @@
         .pf-title::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: #6366f1; }
         .pf-pay .pf-title::before { background: var(--emerald); }
         .pf-grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 8px; }
-        .pf-pay .pf-grid { grid-template-columns: repeat(5, minmax(0,1fr)); }
+        .pf-pay .pf-grid { grid-template-columns: repeat(6, minmax(0,1fr)); }
         .pf-m { min-width: 0; }
         .pf-m span { display: block; font-size: 10.5px; color: var(--text-muted); white-space: nowrap; }
         .pf-m b { display: block; font-family: 'Inter','Segoe UI',sans-serif; font-variant-numeric: tabular-nums; font-size: 16px; font-weight: 700; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -5689,7 +5689,7 @@ function enrichBond(b) {
     if (m.payFreq) out.payFreq = m.payFreq; else delete out.payFreq;
     return out;
 }
-function bondAnnual(r) { return r.payFreq === 4 ? r.coupon/100*r.invested : r.coupon/100*r.qty*100; }
+function bondAnnual(r) { return r.coupon/100*r.invested; }
 
 const HOLDINGS_SEED = {
     'Ajit Gautam': { bonds: _hClone(HOLDINGS_BONDS), gold: _hClone(HOLDINGS_GOLD), equity: _hClone(HOLDINGS_EQUITY), mf: _hClone(HOLDINGS_MF), asOf: '' },
@@ -5816,7 +5816,7 @@ function exportHoldingsToExcel() {
 
     // ── Bonds sheet ──
     const bondRows = HOLDINGS_BONDS.map(r => {
-        const annual = r.payFreq === 4 ? r.coupon/100*r.invested : r.coupon/100*r.qty*100;
+        const annual = r.coupon/100*r.invested;
         return {
             'Bond Name':         r.name,
             'Qty':               r.qty,
@@ -5841,7 +5841,7 @@ function exportHoldingsToExcel() {
     const xlPayoutEvents = [];
     HOLDINGS_BONDS.forEach(r => {
         const freq = r.payFreq || 2;
-        const annual = freq === 4 ? r.coupon/100*r.invested : r.coupon/100*r.qty*100;
+        const annual = r.coupon/100*r.invested;
         const perPayout = annual / freq;
         const day = r.payDay || 1;
         r.payMonths.forEach(m => {
@@ -6039,8 +6039,8 @@ function renderHoldings() {
         r => `<td class="${pnlClass(r.pnl)}">${pnlSign(r.pnl)}${fINR(r.pnl)}</td>`,
         r => `<td class="${pnlClass(r.chgPct)}">${pnlSign(r.chgPct)}${r.chgPct.toFixed(2)}%</td>`,
         r => `<td style="color:#0891b2;font-weight:700">${r.coupon.toFixed(2)}%${r.payFreq===4?' (InvIT)':''}</td>`,
-        r => { const annual = r.payFreq===4 ? r.coupon/100*r.invested : r.coupon/100*r.qty*100; const mo = annual/12; return `<td style="color:#0891b2;font-weight:700">${fINR2(mo)}</td>`; },
-        r => { const freq = r.payFreq||2; const annual = freq===4 ? r.coupon/100*r.invested : r.coupon/100*r.qty*100; const label = freq===4?'Qtrly':'Semi-ann'; return `<td style="color:#059669;font-weight:700">${fINR2(annual/freq)} <span style="font-size:10px;opacity:0.7">${label}</span></td>`; },
+        r => { const annual = r.coupon/100*r.invested; const mo = annual/12; return `<td style="color:#0891b2;font-weight:700">${fINR2(mo)}</td>`; },
+        r => { const freq = r.payFreq||2; const annual = r.coupon/100*r.invested; const label = freq===4?'Qtrly':'Semi-ann'; return `<td style="color:#059669;font-weight:700">${fINR2(annual/freq)} <span style="font-size:10px;opacity:0.7">${label}</span></td>`; },
     ]);
     const bInv = sumField(HOLDINGS_BONDS,'invested'), bVal = sumField(HOLDINGS_BONDS,'curVal'), bPnl = sumField(HOLDINGS_BONDS,'pnl');
     bFoot.innerHTML = `<td><strong>TOTAL</strong></td><td></td><td></td><td></td>
@@ -6048,9 +6048,9 @@ function renderHoldings() {
         <td><strong>${fINR(bVal)}</strong></td>
         <td class="${pnlClass(bPnl)}"><strong>${pnlSign(bPnl)}${fINR(bPnl)}</strong></td>
         <td></td>
-        <td style="color:#0891b2;font-weight:700">${(HOLDINGS_BONDS.reduce((s,r)=>s+(r.payFreq===4?r.coupon/100*r.invested:r.coupon/100*r.qty*100),0)/(bInv||1)*100).toFixed(2)}% wtd avg</td>
-        <td style="color:#0891b2;font-weight:700">${fINR2(HOLDINGS_BONDS.reduce((s,r)=>s+(r.payFreq===4?r.coupon/100*r.invested:r.coupon/100*r.qty*100)/12,0))}/mo</td>
-        <td style="color:#059669;font-weight:700">${fINR2(HOLDINGS_BONDS.reduce((s,r)=>{const freq=r.payFreq||2;const annual=freq===4?r.coupon/100*r.invested:r.coupon/100*r.qty*100;return s+annual/freq;},0))}</td>
+        <td style="color:#0891b2;font-weight:700">${(HOLDINGS_BONDS.reduce((s,r)=>s+(r.coupon/100*r.invested),0)/(bInv||1)*100).toFixed(2)}% wtd avg</td>
+        <td style="color:#0891b2;font-weight:700">${fINR2(HOLDINGS_BONDS.reduce((s,r)=>s+(r.coupon/100*r.invested)/12,0))}/mo</td>
+        <td style="color:#059669;font-weight:700">${fINR2(HOLDINGS_BONDS.reduce((s,r)=>{const freq=r.payFreq||2;const annual=r.coupon/100*r.invested;return s+annual/freq;},0))}</td>
         <td></td>`;
     document.getElementById('bondsBadge').textContent = HOLDINGS_BONDS.length + ' bonds · ' + fINR(bVal) + ' invested';
 
@@ -6059,7 +6059,7 @@ function renderHoldings() {
     const payoutEvents = [];
     HOLDINGS_BONDS.forEach(r => {
         const freq = r.payFreq || 2;
-        const annual = freq === 4 ? r.coupon/100*r.invested : r.coupon/100*r.qty*100;
+        const annual = r.coupon/100*r.invested;
         const perPayout = annual / freq;
         const day = r.payDay || 1;
         r.payMonths.forEach(m => {
@@ -6067,7 +6067,7 @@ function renderHoldings() {
         });
     });
     payoutEvents.sort((a,b) => a.month !== b.month ? a.month - b.month : a.day - b.day);
-    const totalAnnual = HOLDINGS_BONDS.reduce((s,r)=>s+(r.payFreq===4?r.coupon/100*r.invested:r.coupon/100*r.qty*100),0);
+    const totalAnnual = HOLDINGS_BONDS.reduce((s,r)=>s+(r.coupon/100*r.invested),0);
     bpTbody.innerHTML = payoutEvents.map(e => {
         const dateStr = MONTH_NAMES[e.month-1] + ' ' + String(e.day).padStart(2,'0');
         const freqLabel = e.freq === 4 ? 'Quarterly' : 'Semi-annual';
@@ -6140,7 +6140,7 @@ function renderHoldings() {
     const totalInv = bInv+gInv+eInv+mInv;
     const totalVal = bVal+gVal+eVal+mVal;
     const totalPnl = totalVal - totalInv;
-    const monthlyBondInt = HOLDINGS_BONDS.reduce((s,r)=>s+(r.payFreq===4?r.coupon/100*r.invested:r.coupon/100*r.qty*100)/12,0);
+    const monthlyBondInt = HOLDINGS_BONDS.reduce((s,r)=>s+(r.coupon/100*r.invested)/12,0);
     const pct = v => totalInv > 0 ? (v/totalInv*100).toFixed(1)+'%' : '—';
     document.getElementById('holdingsSummary').innerHTML = `
         <div class="h-stat bonds"${bInv?"":" style=\"display:none\""}><div class="hs-label">Bonds</div><div class="hs-val">${fINR(bVal)} <span style="font-size:13px;font-weight:600;color:#64748b">${pct(bInv)}</span></div><div class="hs-sub ${pnlClass(bPnl)}">${pnlSign(bPnl)}${fINR(bPnl)} P&amp;L</div></div>
@@ -6847,7 +6847,7 @@ function gatherFinancialContext() {
     ctx += 'Name | Qty | AvgCost | LTP | Invested | CurValue | P&L | Chg% | CouponRate | AnnualInterest\n';
     let totalBondAnnual = 0;
     HOLDINGS_BONDS.forEach(h => {
-        const annual = h.payFreq === 4 ? (h.coupon/100*h.invested) : (h.coupon/100*h.qty*100);
+        const annual = h.coupon/100*h.invested;
         totalBondAnnual += annual;
         ctx += h.name + ' | ' + h.qty + ' | ' + h.avgCost + ' | ' + h.ltp + ' | ' + fmt(h.invested) + ' | ' + fmt(h.curVal) + ' | ' + fmt(h.pnl) + ' | ' + fmtP(h.chgPct) + ' | ' + h.coupon + '% | ' + fmt(annual) + '/yr\n';
         totalHInv += h.invested; totalHVal += h.curVal;
@@ -7034,7 +7034,7 @@ function renderUpcomingPayouts() {
         }));
     });
     events.sort((a, b) => a.dt - b.dt);
-    const next3 = events.slice(0, 5);
+    const next3 = events.slice(0, 6);
     const cards = next3.map((e, i) => {
         const days = Math.round((e.dt - now) / 86400000);
         const dl = days <= 0 ? 'today' : days === 1 ? 'tomorrow' : `in ${days}d`;
