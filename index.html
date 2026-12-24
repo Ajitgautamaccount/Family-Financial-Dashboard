@@ -2342,6 +2342,50 @@
         </div>
     </div>
 
+    <div class="family-section" id="payoutScheduleSection">
+        <div class="family-header dark-bg" style="background:linear-gradient(135deg,#1e3a5f,#2c5364,#0f766e)">
+            <div class="family-icon"><svg class="icon icon-lg" aria-hidden="true"><use href="#icon-calendar"/></svg></div>
+            <div class="family-header-text">
+                <h3>Payout Schedule</h3>
+                <p>All members · Bond &amp; InvIT coupon/interest payouts, next 12 months</p>
+            </div>
+            <button class="sh-toggle collapsed" id="payoutScheduleToggleBtn" onclick="togglePayoutScheduleSection()" title="Expand / Collapse" aria-expanded="false" style="margin-left:auto">
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+        </div>
+        <div class="table-collapsible collapsed" id="payoutScheduleCollapsible">
+            <div class="family-body">
+                <div class="family-members-row" style="gap:10px;align-items:center">
+                    <select id="payoutFilterMember" class="tax-fy-select" style="margin-left:0" onchange="renderFamilyPayoutSchedule()">
+                        <option value="">All members</option>
+                    </select>
+                    <select id="payoutFilterType" class="tax-fy-select" onchange="renderFamilyPayoutSchedule()">
+                        <option value="">All types</option>
+                        <option value="G-Sec">G-Sec</option>
+                        <option value="InvIT">InvIT</option>
+                    </select>
+                </div>
+                <div style="overflow-x:auto;margin-top:10px">
+                    <table class="family-year-table" id="payoutScheduleTable">
+                        <thead><tr>
+                            <th style="text-align:left">Payment Date</th>
+                            <th style="text-align:left">Member</th>
+                            <th style="text-align:left">Instrument</th>
+                            <th>Type</th>
+                            <th>Frequency</th>
+                            <th>Amount (INR)</th>
+                        </tr></thead>
+                        <tbody id="payoutScheduleTbody"></tbody>
+                        <tfoot><tr>
+                            <td colspan="5"><strong>TOTAL (filtered)</strong></td>
+                            <td id="payoutScheduleTotal">—</td>
+                        </tr></tfoot>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
         <div class="fam-pair">
     <div class="family-section" id="fam1Section">
         <div class="family-header fam1-header dark-bg">
@@ -5592,6 +5636,95 @@ function toggleTradingTipsSection() {
     btn.setAttribute('aria-expanded', isCollapsed ? 'true' : 'false');
 }
 
+function togglePayoutScheduleSection() {
+    const collapsible = document.getElementById('payoutScheduleCollapsible');
+    const btn = document.getElementById('payoutScheduleToggleBtn');
+    if (!collapsible || !btn) return;
+    const isCollapsed = collapsible.classList.contains('collapsed');
+    collapsible.classList.toggle('collapsed', !isCollapsed);
+    btn.classList.toggle('collapsed', !isCollapsed);
+    btn.setAttribute('aria-expanded', isCollapsed ? 'true' : 'false');
+}
+
+// ── Family-wide Payout Schedule (dynamic, per-member, next 12 months) ──
+const PAYOUT_MEMBERS = [
+    { key: 'Ajit Gautam', shortName: 'Ajit (Me)' },
+    { key: 'Meenu Tyagi', shortName: 'Meenu (Spouse)' },
+    { key: 'Prem Singh',  shortName: 'Prem (Father)' },
+    { key: 'Ganga',       shortName: 'Ganga (Mother)' }
+];
+
+function buildFamilyPayoutEvents() {
+    const now = new Date(); now.setHours(0, 0, 0, 0);
+    const events = [];
+    PAYOUT_MEMBERS.forEach(mem => {
+        const holdings = getMemberHoldings(mem.key);
+        const bonds = (holdings && holdings.bonds ? holdings.bonds : []).map(enrichBond);
+        bonds.forEach(r => {
+            if (!r.coupon || !r.payMonths || !r.payMonths.length) return;
+            const freq = r.payFreq || r.payMonths.length || 2;
+            const perPayout = bondAnnual(r) / freq;
+            const day = r.payDay || 1;
+            const isInvit = /INVIT/i.test(r.name);
+            [now.getFullYear(), now.getFullYear() + 1].forEach(yr => r.payMonths.forEach(m => {
+                const dt = new Date(yr, m - 1, day);
+                if (dt < now) return;
+                const daysOut = (dt - now) / 86400000;
+                if (daysOut > 366) return;
+                events.push({
+                    dt,
+                    member: mem.shortName,
+                    instrument: r.name,
+                    type: isInvit ? 'InvIT' : 'G-Sec',
+                    frequency: freq === 4 ? 'Quarterly' : freq === 1 ? 'Annual' : 'Semi-annual',
+                    amount: perPayout
+                });
+            }));
+        });
+    });
+    events.sort((a, b) => a.dt - b.dt);
+    return events;
+}
+
+function renderFamilyPayoutSchedule() {
+    const tbody = document.getElementById('payoutScheduleTbody');
+    if (!tbody) return;
+    const memberSel = document.getElementById('payoutFilterMember');
+    const typeSel = document.getElementById('payoutFilterType');
+    const events = buildFamilyPayoutEvents();
+
+    if (memberSel && !memberSel.dataset.filled) {
+        PAYOUT_MEMBERS.forEach(m => {
+            const opt = document.createElement('option');
+            opt.value = m.shortName; opt.textContent = m.shortName;
+            memberSel.appendChild(opt);
+        });
+        memberSel.dataset.filled = '1';
+    }
+
+    const memberFilter = memberSel ? memberSel.value : '';
+    const typeFilter = typeSel ? typeSel.value : '';
+    const filtered = events.filter(e =>
+        (!memberFilter || e.member === memberFilter) &&
+        (!typeFilter || e.type === typeFilter)
+    );
+
+    tbody.innerHTML = filtered.map(e => {
+        const dateStr = e.dt.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+        return `<tr>
+            <td style="text-align:left;color:#0891b2;font-weight:600">${dateStr}</td>
+            <td style="text-align:left">${e.member}</td>
+            <td style="text-align:left">${e.instrument}</td>
+            <td>${e.type}</td>
+            <td>${e.frequency}</td>
+            <td style="color:#059669;font-weight:700">${fINR2(e.amount)}</td>
+        </tr>`;
+    }).join('') || '<tr><td colspan="6" style="text-align:center;color:var(--text-dim)">No payout events found.</td></tr>';
+
+    const totalEl = document.getElementById('payoutScheduleTotal');
+    if (totalEl) totalEl.textContent = fINR2(filtered.reduce((s, e) => s + e.amount, 0));
+}
+
 // ── Scroll Progress Bar ──
 function initScrollProgress() {
     const bar = document.getElementById('scroll-progress');
@@ -5824,6 +5957,7 @@ async function loadMemberHoldingsCloud() {
 }
 function refreshHoldingsViews() {
     if (typeof renderUpcomingPayouts === 'function') renderUpcomingPayouts();
+    if (typeof renderFamilyPayoutSchedule === 'function') renderFamilyPayoutSchedule();
     const hp = document.getElementById('holdingsPage');
     if (hp && hp.style.display !== 'none') renderHoldings();
 }
@@ -7106,6 +7240,7 @@ document.addEventListener('DOMContentLoaded', () => {
     guardFormInputs();
     initScrollProgress();
     renderUpcomingPayouts();
+    if (typeof renderFamilyPayoutSchedule === 'function') renderFamilyPayoutSchedule();
     loadMemberHoldingsCloud();
     FORM_FIELDS.forEach(id => {
         const el = document.getElementById(id);
