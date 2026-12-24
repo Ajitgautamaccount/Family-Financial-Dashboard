@@ -5675,10 +5675,19 @@ Object.assign(BOND_MASTER, {
 });
 function bondMeta(name, fallback) {
     const k = bondKey(name);
+    // A member's own entered coupon/schedule always wins — never let another
+    // member's bond (BOND_MASTER is built from Ajit Gautam's holdings) override it.
+    const own = fallback && fallback.coupon ? {
+        coupon: fallback.coupon,
+        payMonths: (fallback.payMonths && fallback.payMonths.length) ? fallback.payMonths : (BOND_MASTER[k] ? BOND_MASTER[k].payMonths : []),
+        payDay: fallback.payDay || (BOND_MASTER[k] ? BOND_MASTER[k].payDay : 1),
+        payFreq: fallback.payFreq || (BOND_MASTER[k] ? BOND_MASTER[k].payFreq : undefined),
+    } : null;
+    if (own) return own;
     if (BOND_MASTER[k]) return BOND_MASTER[k];
     // Unknown G-sec: derive coupon from the name (e.g. 734GS2064 → 7.34%), dates unknown
     const m = k.match(/^(\d{2,4})G(?:S|OI)\d{2,4}$/);
-    let coupon = fallback && fallback.coupon ? fallback.coupon : 0;
+    let coupon = 0;
     if (!coupon && m) coupon = parseFloat(m[1][0] + '.' + m[1].slice(1));
     if (!coupon && /INVIT/.test(k)) return { coupon: 10, payMonths: [2, 5, 8, 11], payDay: 1, payFreq: 4 };
     return { coupon, payMonths: (fallback && fallback.payMonths) || [], payDay: (fallback && fallback.payDay) || 1 };
