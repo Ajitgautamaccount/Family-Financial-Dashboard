@@ -825,6 +825,19 @@
 
             /* Footer */
             .footer { font-size: 11px; }
+
+            /* Month-by-month heatmap tiles — stack, don't overlap */
+            .heatmap-row { flex-direction: column; flex-wrap: nowrap; gap: 14px; margin: 14px 0 28px; }
+            .heatmap-row .heatmap-card { flex: 1 1 auto; width: 100%; }
+            .heatmap-row .heatmap-card:first-child,
+            .heatmap-row .heatmap-card:last-child { flex-grow: 1; }
+            .heatmap-card { padding: 14px 12px; }
+            .heatmap-card h3 { font-size: 15px; margin-bottom: 10px; }
+            .heatmap-table { font-size: 8.5px; border-spacing: 2px; }
+            .heatmap-table th { font-size: 7.5px; padding: 4px 1px; }
+            .heatmap-table td { padding: 5px 2px; }
+            .heatmap-table th:first-child, .heatmap-table td.hm-year { width: 9%; padding-left: 3px; }
+            .heatmap-table th:last-child, .heatmap-table td.hm-total { width: 11%; }
         }
 
         /* Very small phones: up to 380px */
