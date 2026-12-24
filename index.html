@@ -2364,6 +2364,13 @@
                         <option value="G-Sec">G-Sec</option>
                         <option value="InvIT">InvIT</option>
                     </select>
+                    <label style="font-size:12px;font-weight:600;color:var(--text-dim)">From
+                        <input type="date" id="payoutFilterFrom" class="tax-fy-select" style="margin-left:4px" onchange="renderFamilyPayoutSchedule()">
+                    </label>
+                    <label style="font-size:12px;font-weight:600;color:var(--text-dim)">To
+                        <input type="date" id="payoutFilterTo" class="tax-fy-select" style="margin-left:4px" onchange="renderFamilyPayoutSchedule()">
+                    </label>
+                    <button type="button" class="tax-fy-select" id="payoutFilterClearBtn" onclick="clearPayoutScheduleFilters()" style="cursor:pointer">Clear filters</button>
                 </div>
                 <div style="overflow-x:auto;margin-top:10px">
                     <table class="family-year-table" id="payoutScheduleTable">
@@ -5691,6 +5698,8 @@ function renderFamilyPayoutSchedule() {
     if (!tbody) return;
     const memberSel = document.getElementById('payoutFilterMember');
     const typeSel = document.getElementById('payoutFilterType');
+    const fromInput = document.getElementById('payoutFilterFrom');
+    const toInput = document.getElementById('payoutFilterTo');
     const events = buildFamilyPayoutEvents();
 
     if (memberSel && !memberSel.dataset.filled) {
@@ -5704,9 +5713,15 @@ function renderFamilyPayoutSchedule() {
 
     const memberFilter = memberSel ? memberSel.value : '';
     const typeFilter = typeSel ? typeSel.value : '';
+    const fromDate = fromInput && fromInput.value ? new Date(fromInput.value) : null;
+    const toDate = toInput && toInput.value ? new Date(toInput.value) : null;
+    if (fromDate) fromDate.setHours(0, 0, 0, 0);
+    if (toDate) toDate.setHours(23, 59, 59, 999);
     const filtered = events.filter(e =>
         (!memberFilter || e.member === memberFilter) &&
-        (!typeFilter || e.type === typeFilter)
+        (!typeFilter || e.type === typeFilter) &&
+        (!fromDate || e.dt >= fromDate) &&
+        (!toDate || e.dt <= toDate)
     );
 
     tbody.innerHTML = filtered.map(e => {
@@ -5723,6 +5738,14 @@ function renderFamilyPayoutSchedule() {
 
     const totalEl = document.getElementById('payoutScheduleTotal');
     if (totalEl) totalEl.textContent = fINR2(filtered.reduce((s, e) => s + e.amount, 0));
+}
+
+function clearPayoutScheduleFilters() {
+    ['payoutFilterMember', 'payoutFilterType', 'payoutFilterFrom', 'payoutFilterTo'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = '';
+    });
+    renderFamilyPayoutSchedule();
 }
 
 // ── Scroll Progress Bar ──
