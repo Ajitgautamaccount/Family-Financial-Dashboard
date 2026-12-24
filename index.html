@@ -5690,7 +5690,11 @@ function bondMeta(name, fallback) {
     let coupon = 0;
     if (!coupon && m) coupon = parseFloat(m[1][0] + '.' + m[1].slice(1));
     if (!coupon && /INVIT/.test(k)) return { coupon: 10, payMonths: [2, 5, 8, 11], payDay: 1, payFreq: 4 };
-    return { coupon, payMonths: (fallback && fallback.payMonths) || [], payDay: (fallback && fallback.payDay) || 1 };
+    // Exact payout dates unknown for this bond — use a generic semi-annual schedule so it
+    // still appears in the Interest Payout Schedule instead of silently dropping out.
+    const payMonths = (fallback && fallback.payMonths && fallback.payMonths.length) ? fallback.payMonths : [1, 7];
+    const payDay = (fallback && fallback.payDay) || 1;
+    return { coupon, payMonths, payDay };
 }
 function enrichBond(b) {
     const m = bondMeta(b.name, b);
