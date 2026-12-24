@@ -5672,17 +5672,25 @@ const BOND_MASTER = {};
 HOLDINGS_BONDS.forEach(b => { BOND_MASTER[bondKey(b.name)] = { coupon: b.coupon, payMonths: b.payMonths, payDay: b.payDay, payFreq: b.payFreq }; });
 Object.assign(BOND_MASTER, {
     '734GS2064': { coupon: 7.34, payMonths: [4, 10], payDay: 22 },   // 7.34% GS 2064 — 22 Apr / 22 Oct
+    '709GS2074': { coupon: 7.09, payMonths: [2, 8], payDay: 5 },     // 7.09% GS 2074 — 5 Feb / 5 Aug
+    '724GOI55':  { coupon: 7.24, payMonths: [2, 8], payDay: 18 },    // 7.24% GOI 2055 — 18 Feb / 18 Aug
+    '71GS2034':  { coupon: 7.10, payMonths: [4, 10], payDay: 8 },    // 7.10% GS 2034 — 8 Apr / 8 Oct
+    '723GS2039': { coupon: 7.23, payMonths: [4, 10], payDay: 15 },   // 7.23% GS 2039 — 15 Apr / 15 Oct
+    '709GOI54':  { coupon: 7.09, payMonths: [5, 11], payDay: 25 },   // 7.09% GOI 2054 — 25 May / 25 Nov
+    '725GS2063': { coupon: 7.25, payMonths: [6, 12], payDay: 12 },   // 7.25% GS 2063 — 12 Jun / 12 Dec
+    '73GS2053':  { coupon: 7.30, payMonths: [6, 12], payDay: 19 },   // 7.30% GS 2053 — 19 Jun / 19 Dec
+    'IRBINVIT-IV': { coupon: 10, payMonths: [2, 5, 8, 11], payDay: 15, payFreq: 4 }, // IRB InvIT IV — quarterly, 15th
 });
 function bondMeta(name, fallback) {
     const k = bondKey(name);
     // A member's own entered coupon/schedule always wins — never let another
     // member's bond (BOND_MASTER is built from Ajit Gautam's holdings) override it.
+    // A known bond's real schedule (BOND_MASTER) always wins over a stored generic
+    // placeholder — only a member's own coupon rate is kept if they entered one.
     const own = fallback && fallback.coupon ? {
         coupon: fallback.coupon,
-        // Fall back to a generic semi-annual schedule (not []) so the bond still shows up
-        // in the Interest Payout Schedule / payout tiles once its coupon has been persisted.
-        payMonths: (fallback.payMonths && fallback.payMonths.length) ? fallback.payMonths : (BOND_MASTER[k] ? BOND_MASTER[k].payMonths : [1, 7]),
-        payDay: fallback.payDay || (BOND_MASTER[k] ? BOND_MASTER[k].payDay : 1),
+        payMonths: BOND_MASTER[k] ? BOND_MASTER[k].payMonths : ((fallback.payMonths && fallback.payMonths.length) ? fallback.payMonths : [1, 7]),
+        payDay: BOND_MASTER[k] ? BOND_MASTER[k].payDay : (fallback.payDay || 1),
         payFreq: fallback.payFreq || (BOND_MASTER[k] ? BOND_MASTER[k].payFreq : undefined),
     } : null;
     if (own) return own;
