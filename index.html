@@ -2166,6 +2166,8 @@
                     <input type="number" id="newBond" placeholder="Bond interest">
                     <label class="sr-only" for="newDeposit">Deposit</label>
                     <input type="number" id="newDeposit" placeholder="Deposit">
+                    <label class="sr-only" for="newLearnings">Learnings</label>
+                    <input type="text" id="newLearnings" placeholder="Learnings">
                     <button onclick="addNewMonth()" class="btn btn-sm btn-success">Add Month</button>
                 </div>
             </div>
@@ -2236,11 +2238,11 @@
             <div class="mini-card uv-block">
                 <div class="mini-head">
                     <svg class="icon" aria-hidden="true"><use href="#icon-table"/></svg><h2 id="tableTitle">Monthly Data</h2>
-                    <button class="sh-toggle" id="tableToggleBtn" onclick="toggleTableSection()" title="Expand / Collapse" aria-expanded="true">
+                    <button class="sh-toggle collapsed" id="tableToggleBtn" onclick="toggleTableSection()" title="Expand / Collapse" aria-expanded="false">
                         <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
                     </button>
                 </div>
-                <div class="table-collapsible" id="tableCollapsible">
+                <div class="table-collapsible collapsed" id="tableCollapsible">
                     <div class="table-wrap scroll-y">
                         <div class="table-scroll">
                             <table id="dataTable" class="compact-table">
@@ -2256,6 +2258,7 @@
                                         <th>Equity+F&amp;O</th>
                                         <th>Monthly Return</th>
                                         <th>% Return</th>
+                                        <th>Learnings</th>
                                         <th style="text-align:center">Action</th>
                                     </tr>
                                 </thead>
@@ -2266,8 +2269,14 @@
                 </div>
             </div>
         <div class="mini-card uv-block tt-card">
-            <div class="mini-head"><svg class="icon" aria-hidden="true"><use href="#icon-shield"/></svg><h2>Trading Insights &amp; Tips</h2><span class="tt-sub" id="ttSub"></span></div>
-            <div id="tradingTips"></div>
+            <div class="mini-head"><svg class="icon" aria-hidden="true"><use href="#icon-shield"/></svg><h2>Trading Insights &amp; Tips</h2><span class="tt-sub" id="ttSub"></span>
+                <button class="sh-toggle collapsed" id="ttToggleBtn" onclick="toggleTradingTipsSection()" title="Expand / Collapse" aria-expanded="false">
+                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+                </button>
+            </div>
+            <div class="table-collapsible collapsed" id="ttCollapsible">
+                <div id="tradingTips"></div>
+            </div>
         </div>
     </div>
 
@@ -3208,7 +3217,7 @@ function _needMember(what) {
 }
 let currentFinancialData = [];
 const STORAGE_KEY = 'financialDashboardData_v2';
-const FORM_FIELDS = ['newEquity','newFO','newCommodity','newBond','newDeposit'];
+const FORM_FIELDS = ['newEquity','newFO','newCommodity','newBond','newDeposit','newLearnings'];
 function persistFormValues() {
     const values = {};
     FORM_FIELDS.forEach(id => {
@@ -4146,6 +4155,7 @@ function addNewMonth() {
             commodityReturn: parseFloat(document.getElementById('newCommodity').value) || 0,
             bondInterest: parseFloat(document.getElementById('newBond').value) || 0,
             deposit: parseFloat(document.getElementById('newDeposit').value) || 0,
+            learnings: document.getElementById('newLearnings').value || '',
             capitalUsed: 0
         });
         sortData(currentFinancialData);
@@ -4245,14 +4255,20 @@ function updateTable() {
             <td>${fc(item.equityFo||0)}</td>
             <td>${fc(item.monthlyReturn||0)}</td>
             <td>${fp(item.percentage)}</td>
+            <td><input type="text" value="${String(item.learnings||'').replace(/&/g,'&amp;').replace(/"/g,'&quot;')}" placeholder="Learnings" onchange="updateEntry('${item.month}',this,'learnings')"></td>
             <td style="text-align:center"><button onclick="showDeleteConfirm(this,'${item.month}')" class="btn btn-danger btn-sm">Delete</button></td>
         </tr>`;
     }).join('');
 }
 
 function updateEntry(month, el, field) {
-    const v = parseFloat(el.value);
-    if (isNaN(v)) { showToast('Enter a valid number.', 'error'); return; }
+    let v;
+    if (field === 'learnings') {
+        v = el.value;
+    } else {
+        v = parseFloat(el.value);
+        if (isNaN(v)) { showToast('Enter a valid number.', 'error'); return; }
+    }
     requirePassword(() => {
         const item = allUserData[currentUser].find(i => i.month === month);
         if (item) { item[field] = v; calculateMetrics(); saveUserData(); scheduleUpdateAll(); }
@@ -4903,7 +4919,7 @@ function downloadExcel() {
     if (!currentFinancialData.length) { showToast('No data to download.', 'warning'); return; }
     // Ensure derived fields (equityFo, monthlyReturn, percentage, capitalUsed) are up to date
     calculateMetrics();
-    const rows = [['Month','Equity Return','F&O Return','Commodity Return','Bond Interest','Deposit','Capital Used','Equity+F&O','Monthly Return','% Return']];
+    const rows = [['Month','Equity Return','F&O Return','Commodity Return','Bond Interest','Deposit','Capital Used','Equity+F&O','Monthly Return','% Return','Learnings']];
     currentFinancialData.forEach(i => rows.push([
         i.month,
         i.equityReturn || 0,
@@ -4914,7 +4930,8 @@ function downloadExcel() {
         i.capitalUsed || 0,
         i.equityFo || 0,
         i.monthlyReturn || 0,
-        parseFloat(i.percentage || 0) / 100   // stored as "2.34", export as 0.0234 so Excel renders 2.34%
+        parseFloat(i.percentage || 0) / 100,   // stored as "2.34", export as 0.0234 so Excel renders 2.34%
+        i.learnings || ''
     ]));
     const wb = XLSX.utils.book_new();
     const ws = XLSX.utils.aoa_to_sheet(rows);
@@ -5563,6 +5580,16 @@ function collapseTableSection() {
     collapsible.classList.add('collapsed');
     btn.classList.add('collapsed');
     btn.setAttribute('aria-expanded', 'false');
+}
+
+function toggleTradingTipsSection() {
+    const collapsible = document.getElementById('ttCollapsible');
+    const btn = document.getElementById('ttToggleBtn');
+    if (!collapsible || !btn) return;
+    const isCollapsed = collapsible.classList.contains('collapsed');
+    collapsible.classList.toggle('collapsed', !isCollapsed);
+    btn.classList.toggle('collapsed', !isCollapsed);
+    btn.setAttribute('aria-expanded', isCollapsed ? 'true' : 'false');
 }
 
 // ── Scroll Progress Bar ──
